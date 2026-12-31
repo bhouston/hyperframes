@@ -321,7 +321,11 @@ function lightCopyNoLongerNeeded(el: HTMLMediaElement, needed: PreviewProxyBox):
   return facts !== null && !wantsLighterCopy(facts, needed, previewQuality);
 }
 
-function boxCovers(current: PreviewProxyBox, needed: PreviewProxyBox | null, exact: boolean) {
+function boxCovers(
+  current: PreviewProxyBox,
+  needed: PreviewProxyBox | null,
+  exact: boolean,
+): boolean {
   if (exact) return needed?.width === current.width && needed.height === current.height;
   return needed !== null && needed.width <= current.width && needed.height <= current.height;
 }

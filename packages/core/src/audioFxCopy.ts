@@ -388,44 +388,44 @@ const strength = (x: number, words: [string, string, string]) =>
   x < 0.34 ? words[0] : x < 0.67 ? words[1] : words[2];
 
 export const SUMMARY: Record<string, (p: P) => string> = {
-  gain: (p) =>
+  gain: (p: P) =>
     n(p.gain) === 0
       ? "No change"
       : n(p.gain) > 0
         ? `Up ${n(p.gain)} dB`
         : `Down ${Math.abs(n(p.gain))} dB`,
-  highpass: (p) => `Cutting everything below ${hz(p.frequency)}`,
-  lowpass: (p) => `Muffled above ${hz(p.frequency)}`,
+  highpass: (p: P) => `Cutting everything below ${hz(p.frequency)}`,
+  lowpass: (p: P) => `Muffled above ${hz(p.frequency)}`,
   // A band at 0 dB is doing nothing, and saying "lifting by 0 dB" describes a
   // non-event as though it were a setting. Freshly added effects sit exactly
   // here, so this is the FIRST thing an author reads after adding one.
-  peaking: (p) =>
+  peaking: (p: P) =>
     n(p.gain) === 0
       ? `Sitting on ${hz(p.frequency)}, doing nothing yet`
       : `${n(p.gain) > 0 ? "Lifting" : "Cutting"} ${hz(p.frequency)} by ${Math.abs(n(p.gain))} dB`,
-  lowshelf: (p) =>
+  lowshelf: (p: P) =>
     n(p.gain) === 0
       ? "Doing nothing yet"
       : `${n(p.gain) > 0 ? "More" : "Less"} weight below ${hz(p.frequency)}`,
-  highshelf: (p) =>
+  highshelf: (p: P) =>
     n(p.gain) === 0
       ? "Doing nothing yet"
       : `${n(p.gain) > 0 ? "More" : "Less"} sparkle above ${hz(p.frequency)}`,
-  compressor: (p) =>
+  compressor: (p: P) =>
     `Evening out, ${strength(Math.min(1, (n(p.ratio, 3) - 1) / 7), ["gentle", "moderate", "firm"])}`,
-  limiter: (p) => `Peaks pulled down toward ${n(p.limit, -1)} dB`,
-  truepeak: (p) => `Peaks pulled down toward ${n(p.ceiling, -1)} dBTP`,
-  gate: (p) => `Closing gaps quieter than ${n(p.threshold, -45)} dB`,
-  saturate: (p) =>
+  limiter: (p: P) => `Peaks pulled down toward ${n(p.limit, -1)} dB`,
+  truepeak: (p: P) => `Peaks pulled down toward ${n(p.ceiling, -1)} dBTP`,
+  gate: (p: P) => `Closing gaps quieter than ${n(p.threshold, -45)} dB`,
+  saturate: (p: P) =>
     `${strength(Math.min(1, Math.abs(n(p.threshold, -6)) / 30), ["A little", "Some", "Heavy"])} warmth`,
-  bitcrush: (p) => `Crushed to ${n(p.bits, 8)} bits`,
-  pitchshift: (p) =>
+  bitcrush: (p: P) => `Crushed to ${n(p.bits, 8)} bits`,
+  pitchshift: (p: P) =>
     n(p.semitones, 0) === 0
       ? "Unchanged pitch"
       : `${n(p.semitones, 0) > 0 ? "Up" : "Down"} ${Math.abs(n(p.semitones, 0))} semitones`,
-  delay: (p) => `Echo every ${n(p.time, 250)} ms`,
-  reverb: (p) =>
+  delay: (p: P) => `Echo every ${n(p.time, 250)} ms`,
+  reverb: (p: P) =>
     `${strength(n(p.size, 0.7), ["A small", "A medium", "A large"])} room, ${strength(n(p.wet, 0.35), ["lightly", "moderately", "heavily"])}`,
-  chorus: (p) => `Thickened${n(p.mix, 0.5) > 0.6 ? ", wobbling" : ""}`,
+  chorus: (p: P) => `Thickened${n(p.mix, 0.5) > 0.6 ? ", wobbling" : ""}`,
   phaser: () => "Swirling",
 };

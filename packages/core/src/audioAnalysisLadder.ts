@@ -117,7 +117,11 @@ async function blocked<Input>(
 }
 
 /** One line naming the providers above `answered` that could not answer, and why; null when none was passed over. */
-function passedOver(capability: AudioCapability, steps: LadderStep[], answered: string | null) {
+function passedOver(
+  capability: AudioCapability,
+  steps: LadderStep[],
+  answered: string | null,
+): string | null {
   const skipped = steps.filter((s) => s.outcome === "unavailable" || s.outcome === "failed");
   if (!skipped.length) return null;
   const why = skipped

@@ -29,7 +29,7 @@ const BLOCK_SECONDS = 0.5;
 const KERNEL_BLOCKS = 16;
 const SAME_SECTION = 0.9;
 
-const round = (t: number) => Math.round(t * 1000) / 1000;
+const round = (t: number): number => Math.round(t * 1000) / 1000;
 
 function meanOf(frames: ArrayLike<number>[]): number[] {
   const sum = new Array<number>(frames[0]?.length ?? 0).fill(0);

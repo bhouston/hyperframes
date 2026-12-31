@@ -79,7 +79,7 @@ export const CREDENTIAL_FOLDERS: readonly string[] = [
   ".local/share/keyrings",
 ];
 const toolFolders = [".claude", ".codex", ".cursor", ".agents", ".gemini", ".vscode", ".idea"];
-const alternatives = (names: string[]) =>
+const alternatives = (names: string[]): string =>
   names.map((name) => name.replaceAll(".", "\\.")).join("|");
 const keyOrStore = String.raw`id_(?:rsa|dsa|ecdsa|ed25519)[^/]*|[^/]*\.(?:pem|key|p12|pfx|p8|ppk|jks|keystore|kdbx|tfstate(?:\.backup)?|tfvars(?:\.json)?)`;
 // The sync path contract's folders, versioned with the server: widen them only in a new policy version.

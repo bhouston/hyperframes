@@ -68,7 +68,7 @@ const EDITING_OUTLINE = "2px solid #3CE6AC";
 const MAX_STYLE_VALUE = 256;
 const MAX_COLOURS = 16;
 const STYLE_VALUES: Record<string, (value: string) => boolean> = {
-  color: (value) => value.length <= MAX_STYLE_VALUE,
+  color: (value: string) => value.length <= MAX_STYLE_VALUE,
   "font-weight": (value) => value === "700",
   "font-style": (value) => value === "italic",
   "text-decoration-line": (value) => value === "underline",
