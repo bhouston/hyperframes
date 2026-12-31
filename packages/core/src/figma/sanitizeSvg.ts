@@ -124,6 +124,7 @@ function everyFunctionIsSafe(css: string): boolean {
 }
 
 // A value holding "(" is rejected, so no second url( can hide inside the one being checked.
+/** @ensures implies(raw === "#a", result) && implies(raw === "" || raw === "a.svg" || raw === "https://a.b/#c", !result) */
 function isLocalUrlValue(raw: string): boolean {
   const value = raw.trim().replace(/^['"]/, "");
   return value.startsWith("#") && !value.includes("(");

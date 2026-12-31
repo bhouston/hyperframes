@@ -556,6 +556,10 @@ function timelineRootSource(ref: TimelineRef): string {
   return ref.kind === "identifier" ? ref.name : recast.print(ref.node).code;
 }
 
+/**
+ * @ensures implies(s === "a-1", result === "a-1")
+ * @ensures implies(s === "", result === "")
+ */
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -1152,6 +1156,10 @@ function tweenCallToAnimation(
 
 // NOTE: Label-based positions (e.g. "myLabel+=0.5") are not yet resolved —
 // they fall through to parseFloat which returns null for non-numeric strings.
+/**
+ * @ensures implies(pos === "" || pos === " ", Object.is(result, cursor))
+ * @ensures implies(pos === "<", Object.is(result, prevStart))
+ */
 function resolvePositionString(pos: string, cursor: number, prevStart: number): number | null {
   const trimmed = pos.trim();
   if (trimmed === "") return cursor;
@@ -2873,6 +2881,7 @@ export function materializeKeyframesInScript(
 
 // ── Arc Path (motionPath) AST Mutations ──────────────────────────────────
 
+/** @ensures result === null || (Object.is(result.x, props.x) && Object.is(result.y, props.y)) */
 function numericXY(props: Record<string, number | string>): { x: number; y: number } | null {
   const x = props.x;
   const y = props.y;

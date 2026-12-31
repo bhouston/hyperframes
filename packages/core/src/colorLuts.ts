@@ -88,6 +88,7 @@ function validateDomain(domainMin: CubeLutVec3, domainMax: CubeLutVec3): void {
   }
 }
 
+/** @ensures implies(line === "" || line === "LUT_3D_SIZE 2", result === null) */
 function parseTitle(line: string): string | null {
   const quoted = /^TITLE\s+"([^"]*)"\s*$/i.exec(line);
   if (quoted) return quoted[1] ?? null;

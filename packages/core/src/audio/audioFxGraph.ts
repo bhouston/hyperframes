@@ -286,11 +286,23 @@ const CURVES: Record<string, (x: number) => number> = {
   tanh: Math.tanh,
   atan: (x: number) => (2 / Math.PI) * Math.atan((Math.PI / 2) * x),
   cubic: (x: number) => (Math.abs(x) >= 1 ? Math.sign(x) : x - x ** 3 / 3),
+  /**
+   * @requires Number.isFinite(x)
+   * @ensures -1 <= result && result <= 1
+   */
   exp: (x: number) => Math.sign(x) * (1 - Math.exp(-Math.abs(x))),
+  /**
+   * @requires Math.abs(x) <= 1e6
+   * @ensures implies(x >= 0, result >= 0) && implies(x <= 0, result <= 0)
+   */
   alg: (x: number) => x / Math.sqrt(1 + x * x),
   quintic: (x: number) => (Math.abs(x) >= 1 ? Math.sign(x) : x - x ** 5 / 5),
   sin: (x: number) => (Math.abs(x) >= 1 ? Math.sign(x) : Math.sin((Math.PI / 2) * x)),
   erf: (x: number) => Math.tanh(1.20211 * x),
+  /**
+   * @ensures implies(!Number.isNaN(x), -1 <= result && result <= 1)
+   * @ensures implies(-1 <= x && x <= 1, result === x)
+   */
   hard: (x: number) => Math.max(-1, Math.min(1, x)),
 };
 

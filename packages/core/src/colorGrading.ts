@@ -1120,6 +1120,10 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * @requires 0 <= fallback && fallback <= 1
+ * @ensures 0 <= result && result <= 1
+ */
 function clampUnit(value: unknown, fallback: number): number {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(parsed)) return fallback;

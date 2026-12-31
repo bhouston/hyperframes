@@ -6,6 +6,11 @@ export type HfHueCurvePoint = readonly [hueDegrees: number, delta: number];
 export const HF_COLOR_CURVE_LUT_SIZE = 1024;
 export const HF_COLOR_CURVE_MAX_POINTS = COLOR_GRADING_MAX_CURVE_POINTS;
 
+/**
+ * @requires 0 < firstSpan && firstSpan <= 1e3 && 0 < secondSpan && secondSpan <= 1e3 && Math.abs(firstSlope) <= 1e6 && Math.abs(secondSlope) <= 1e6
+ * @ensures flatStaysFlat: implies(firstSlope === 0, result === 0)
+ * @ensures sameDirection: implies(firstSlope > 0, result >= 0) && implies(firstSlope < 0, result <= 0)
+ */
 function endpointSlope(
   firstSpan: number,
   secondSpan: number,
@@ -73,6 +78,7 @@ function pointSlopes(points: readonly HfColorCurvePoint[]): number[] {
   return result;
 }
 
+/** @ensures points.length >= 2 && Number.isInteger(size) && size >= 2 */
 function validateCurvePoints(points: readonly HfColorCurvePoint[], size: number): void {
   if (points.length < 2) throw new RangeError("A color curve requires at least two points");
   if (!Number.isInteger(size) || size < 2) {
@@ -90,6 +96,7 @@ function validateCurvePoints(points: readonly HfColorCurvePoint[], size: number)
   }
 }
 
+/** @ensures outputMin < outputMax && Number.isFinite(outputMin) && Number.isFinite(outputMax) */
 function validateOutputRange(
   points: readonly HfColorCurvePoint[],
   outputMin: number,

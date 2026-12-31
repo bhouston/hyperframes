@@ -763,6 +763,7 @@ function isBundledSubsetRange(unicodeRange: string | undefined): boolean {
   );
 }
 
+/** @ensures result.startsWith("@font-face {") && result.endsWith("}") */
 function buildFontFaceRule(
   familyName: string,
   src: string,
@@ -799,6 +800,7 @@ function normalizeWeightKey(weight: string): string {
   return Number.isFinite(numeric) ? String(numeric) : weight.trim().toLowerCase();
 }
 
+/** @ensures result.endsWith(style) && result.includes(":") */
 function coverageKey(weight: string, style: string): string {
   return `${normalizeWeightKey(weight)}:${style}`;
 }

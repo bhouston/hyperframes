@@ -149,6 +149,7 @@ export function parseResolveCanvasKeyAction(params: unknown): ResolveCanvasKeyAc
   return { actionId: params.actionId, outcome: params.outcome };
 }
 
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 

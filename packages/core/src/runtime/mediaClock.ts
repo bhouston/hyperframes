@@ -2,6 +2,7 @@ import { recordRuntimeAttribute } from "./runtimeAttributes";
 
 export const MEDIA_ELEMENT_LEAD_SECONDS = 1e-5;
 
+/** @ensures implies(sourceSeconds >= 0, result > 0 && result >= sourceSeconds) */
 export function mediaElementTime(sourceSeconds: number): number {
   return sourceSeconds + MEDIA_ELEMENT_LEAD_SECONDS;
 }

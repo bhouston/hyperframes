@@ -99,6 +99,7 @@ function visibleFills(node: FigmaNodeDocument): Record<string, unknown>[] {
   );
 }
 
+/** @ensures implies(fill.opacity === undefined, result === 1) */
 function paintOpacity(fill: Record<string, unknown>): number {
   return typeof fill.opacity === "number" ? fill.opacity : 1;
 }

@@ -104,6 +104,7 @@ export const isMacPlatform = (): boolean =>
 
 type Modifiers = Partial<Pick<Combo, "mod" | "meta" | "ctrl" | "alt" | "shift">>;
 
+/** @ensures implies(!m.ctrl && !m.alt && !m.mod && !m.meta && !m.shift, result === "") */
 export function formatModifiers(m: Modifiers): string {
   if (isMacPlatform())
     return `${m.ctrl ? "⌃" : ""}${m.alt ? "⌥" : ""}${m.mod || m.meta ? "⌘" : ""}${m.shift ? "⇧" : ""}`;

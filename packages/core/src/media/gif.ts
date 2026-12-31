@@ -204,6 +204,10 @@ function frameLayouts(bytes: Uint8Array): GifFrameLayout[] | null {
   return parseAnimatedGifMetadata(bytes, (frame) => frames.push(frame)) === null ? null : frames;
 }
 
+/**
+ * @ensures implies(frame.controlPackedOffset === null, result === null)
+ * @ensures result === null || (0 <= result && result <= 28)
+ */
 function disposalOf(bytes: Uint8Array, frame: GifFrameLayout): number | null {
   return frame.controlPackedOffset === null
     ? null

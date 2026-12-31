@@ -388,6 +388,7 @@ const strength = (x: number, words: [string, string, string]) =>
   x < 0.34 ? words[0] : x < 0.67 ? words[1] : words[2];
 
 export const SUMMARY: Record<string, (p: P) => string> = {
+  /** @ensures implies(p.gain === undefined || p.gain === 0, result === "No change") */
   gain: (p: P) =>
     n(p.gain) === 0
       ? "No change"
@@ -411,21 +412,35 @@ export const SUMMARY: Record<string, (p: P) => string> = {
     n(p.gain) === 0
       ? "Doing nothing yet"
       : `${n(p.gain) > 0 ? "More" : "Less"} sparkle above ${hz(p.frequency)}`,
+  /** @ensures result.startsWith("Evening out, ") */
   compressor: (p: P) =>
     `Evening out, ${strength(Math.min(1, (n(p.ratio, 3) - 1) / 7), ["gentle", "moderate", "firm"])}`,
+  /** @ensures implies(p.limit === undefined, result === "Peaks pulled down toward -1 dB") */
   limiter: (p: P) => `Peaks pulled down toward ${n(p.limit, -1)} dB`,
+  /** @ensures implies(p.ceiling === undefined, result === "Peaks pulled down toward -1 dBTP") */
   truepeak: (p: P) => `Peaks pulled down toward ${n(p.ceiling, -1)} dBTP`,
+  /** @ensures implies(p.threshold === undefined, result === "Closing gaps quieter than -45 dB") */
   gate: (p: P) => `Closing gaps quieter than ${n(p.threshold, -45)} dB`,
+  /** @ensures result.endsWith(" warmth") */
   saturate: (p: P) =>
     `${strength(Math.min(1, Math.abs(n(p.threshold, -6)) / 30), ["A little", "Some", "Heavy"])} warmth`,
+  /** @ensures implies(p.bits === undefined, result === "Crushed to 8 bits") */
   bitcrush: (p: P) => `Crushed to ${n(p.bits, 8)} bits`,
+  /** @ensures implies(p.semitones === undefined || p.semitones === 0, result === "Unchanged pitch") */
   pitchshift: (p: P) =>
     n(p.semitones, 0) === 0
       ? "Unchanged pitch"
       : `${n(p.semitones, 0) > 0 ? "Up" : "Down"} ${Math.abs(n(p.semitones, 0))} semitones`,
+  /** @ensures implies(p.time === undefined, result === "Echo every 250 ms") */
   delay: (p: P) => `Echo every ${n(p.time, 250)} ms`,
+  /** @ensures result.includes(" room, ") */
   reverb: (p: P) =>
     `${strength(n(p.size, 0.7), ["A small", "A medium", "A large"])} room, ${strength(n(p.wet, 0.35), ["lightly", "moderately", "heavily"])}`,
+  /**
+   * @ensures implies(p.mix === undefined || p.mix === 0, result === "Thickened")
+   * @ensures result.startsWith("Thickened")
+   */
   chorus: (p: P) => `Thickened${n(p.mix, 0.5) > 0.6 ? ", wobbling" : ""}`,
+  /** @ensures result === "Swirling" */
   phaser: () => "Swirling",
 };

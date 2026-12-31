@@ -51,6 +51,7 @@ const TYPE_MAP: Record<string, CompositionVariableEntry["type"]> = {
   BOOLEAN: "boolean",
 };
 
+/** @ensures result === (typeof value === "object" && value !== null) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }

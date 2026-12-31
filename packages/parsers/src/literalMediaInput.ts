@@ -2,6 +2,7 @@ const PATTERN_IMAGE2_EXPANDS = /%\d*[d%*?[\]{}]/;
 const WILDCARD_MAKES_ANY_PERCENT_A_PATTERN = /[*?[{]/;
 const FORWARDED = /^https?:/i;
 
+/** @ensures implies(!FORWARDED.test(path), !PATTERN_IMAGE2_EXPANDS.test(path)) */
 function refusePattern(path: string, use: "read" | "write"): void {
   const pattern =
     PATTERN_IMAGE2_EXPANDS.test(path) ||
@@ -14,11 +15,15 @@ function refusePattern(path: string, use: "read" | "write"): void {
   );
 }
 
-/** ffmpeg's image2 demuxer would open other files, folders included, than the one a project check approved. */
+/**
+ * ffmpeg's image2 demuxer would open other files, folders included, than the one a project check approved.
+ * @ensures onlyWithoutAPattern: implies(!FORWARDED.test(input), !PATTERN_IMAGE2_EXPANDS.test(input))
+ */
 export function assertLiteralMediaInput(input: string): void {
   refusePattern(input, "read");
 }
 
+/** @ensures onlyWithoutAPattern: implies(!FORWARDED.test(output), !PATTERN_IMAGE2_EXPANDS.test(output)) */
 export function assertLiteralMediaOutput(output: string): void {
   refusePattern(output, "write");
 }

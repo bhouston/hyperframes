@@ -29,6 +29,7 @@ const BLOCK_SECONDS = 0.5;
 const KERNEL_BLOCKS = 16;
 const SAME_SECTION = 0.9;
 
+/** @ensures implies(t >= 0, result >= 0) && implies(t <= 0, result <= 0) */
 const round = (t: number): number => Math.round(t * 1000) / 1000;
 
 function meanOf(frames: ArrayLike<number>[]): number[] {

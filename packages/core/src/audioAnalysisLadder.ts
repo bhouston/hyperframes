@@ -116,7 +116,11 @@ async function blocked<Input>(
   return null;
 }
 
-/** One line naming the providers above `answered` that could not answer, and why; null when none was passed over. */
+/**
+ * One line naming the providers above `answered` that could not answer, and why; null when none was passed over.
+ * @ensures implies(steps.length === 0, result === null)
+ * @ensures result === null || result.startsWith(capability)
+ */
 function passedOver(
   capability: AudioCapability,
   steps: LadderStep[],

@@ -238,6 +238,7 @@ function spansWhereTweensShareAProperty(timeline: RuntimeTimelineLike): OverlapS
   return [...writes.values()].flatMap(overlapsOnOneTarget);
 }
 
+/** @ensures implies(!a.properties || !b.properties, result) */
 function sharesAProperty(a: PropertyWrite, b: PropertyWrite): boolean {
   return !a.properties || !b.properties || [...a.properties].some((p) => b.properties!.has(p));
 }

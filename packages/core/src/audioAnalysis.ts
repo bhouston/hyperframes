@@ -167,6 +167,7 @@ const toDb = (amplitude: number) =>
 /** @ensures implies(!Number.isNaN(sampleRate * hopMs), result >= 1) */
 const hopSamples = (sampleRate: number, hopMs: number) =>
   Math.max(1, Math.round((sampleRate * hopMs) / 1000));
+/** @ensures implies(t >= 0, result >= 0) && implies(t <= 0, result <= 0) */
 const round = (t: number): number => Math.round(t * 1e4) / 1e4;
 
 function rmsFrames(signal: AudioSignal, hopMs: number, windowMs: number): number[] {

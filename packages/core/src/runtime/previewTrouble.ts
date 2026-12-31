@@ -51,6 +51,7 @@ const HAVE_CURRENT_DATA = 2;
 const MB = 1024 * 1024;
 const ERROR_CODES = ["aborted", "network", "decode", "unsupported"] as const;
 
+/** @ensures result.under_100mb === 0 && result.to_1gb === 0 && result.to_4gb === 0 && result.over_4gb === 0 && result.unknown === 0 */
 const buckets = (): PreviewSizeBuckets => ({
   under_100mb: 0,
   to_1gb: 0,

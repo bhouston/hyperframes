@@ -41,6 +41,11 @@ const CURVE_MAX_INDEX = HF_COLOR_CURVE_LUT_SIZE - 1;
  */
 const luma = (c: Rgb): number =>
   c[0] * LUMA_WEIGHTS[0] + c[1] * LUMA_WEIGHTS[1] + c[2] * LUMA_WEIGHTS[2];
+/**
+ * @requires min <= max
+ * @ensures implies(!Number.isNaN(value), min <= result && result <= max)
+ * @ensures implies(min <= value && value <= max, result === value)
+ */
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 /**
@@ -69,6 +74,10 @@ const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
   mix(a[1], b[1], t),
   mix(a[2], b[2], t),
 ];
+/**
+ * @requires Number.isFinite(value) && Math.abs(edge0) <= 1e6 && Math.abs(edge1) <= 1e6 && edge0 < edge1
+ * @ensures implies(value === edge0, result === 0)
+ */
 const smoothstep = (edge0: number, edge1: number, value: number): number => {
   const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
   return t * t * (3 - 2 * t);
