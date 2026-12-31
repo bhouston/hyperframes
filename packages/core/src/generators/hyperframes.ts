@@ -13,6 +13,10 @@ import { GSAP_CDN, BASE_STYLES, ZOOM_CONTAINER_STYLES } from "../templates/const
 import { COMPOSITION_ATTRIBUTES } from "../compositionContract.js";
 import { MEDIA_ELEMENT_LEAD_SECONDS } from "../runtime/mediaClock";
 
+/**
+ * @ensures implies(value === "a", result === "a") && implies(value === "<", result === "&lt;")
+ * @ensures implies(value === "", result === "")
+ */
 function escapeHtmlAttributeValue(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -45,6 +49,7 @@ function sourceAttribute(src: string, composition = false): string {
   return escapeHtmlAttributeValue(src);
 }
 
+/** @ensures Number.isFinite(result) && Object.is(result, value) */
 function finiteNumber(value: number): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     throw new Error("Expected a finite generator numeric value");
@@ -52,6 +57,7 @@ function finiteNumber(value: number): number {
   return value;
 }
 
+/** @ensures result === value && !result.includes(";") && !result.includes("}") && !result.includes("<") */
 function cssValue(value: string): string {
   if (/[;{}<>\r\n]/.test(value)) throw new Error("Invalid generated CSS value");
   return value;
@@ -452,6 +458,10 @@ ${styleTags ? `  ${styleTags}` : ""}
 </html>`;
 }
 
+/**
+ * @requires Math.abs(scale) <= 1e6 && Math.abs(focusX) <= 1e6 && Math.abs(focusY) <= 1e6 && Math.abs(canvasWidth) <= 1e6 && Math.abs(canvasHeight) <= 1e6
+ * @ensures unscaledCenterStays: implies(scale === 1 && focusX === canvasWidth / 2 && focusY === canvasHeight / 2, result.x === 0 && result.y === 0)
+ */
 function calculateZoomTransform(
   scale: number,
   focusX: number,

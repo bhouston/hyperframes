@@ -33,7 +33,9 @@ const URL_OPEN = /url\(/iy;
 const REMOTE_SCHEME = /https?:\/\//iy;
 const NON_LOCAL_SCHEME = /data:|file:|https?:\/\//iy;
 
+/** @ensures implies(char === undefined || char === "" || char === "a", !result) && implies(char === " " || char === "\n" || char === "\t", result) */
 const isWs = (char: string | undefined): boolean => char !== undefined && WS.test(char);
+/** @ensures result === (char === '"' || char === "'") */
 const isQuote = (char: string | undefined): boolean => char === '"' || char === "'";
 
 function endOfMatchAt(pattern: RegExp, source: string, index: number): number {
@@ -133,7 +135,16 @@ export const cssUrlMatches = (source: string) => urlMatches(source, trimmedUrlAr
 /** Matches of `/\burl\(\s*(["']?)([^)"']+)\1\s*\)/g`. */
 export const rawCssUrlMatches = (source: string) => urlMatches(source, rawUrlArgument);
 
+/**
+ * @requires 0 <= start && start < source.length
+ * @ensures start < result && result <= source.length
+ * @ensures stopsAtAQuoteOrLineEnd: result === source.length || source.charAt(result) === source.charAt(start) || source.charAt(result) === "\n" || source.charAt(result) === "\r" || source.charAt(result) === "\f"
+ */
 function cssStringEnd(source: string, start: int): int {
+  /**
+   * @invariant start < i && i <= source.length + 2
+   * @decreases source.length + 2 - i
+   */
   for (let i = start + 1; i < source.length; i++) {
     const c = source[i];
     if (c === source[start] || c === "\n" || c === "\r" || c === "\f") return i;
@@ -145,7 +156,16 @@ function cssStringEnd(source: string, start: int): int {
 const URL_ESCAPE = /\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f])/iy;
 
 // Quotes, braces and comment openers after the first bad character are part of the bad URL.
+/**
+ * @requires 0 <= start && start <= source.length
+ * @ensures start <= result && result <= source.length
+ * @ensures result === source.length || source.charAt(result - 1) === ")"
+ */
 function badUrlEnd(source: string, start: int): int {
+  /**
+   * @invariant start <= i && i <= source.length + 1
+   * @decreases source.length + 1 - i
+   */
   for (let i = start; i < source.length; i++) {
     if (source[i] === ")") return i + 1;
     if (source[i] === "\\") i++;
@@ -153,6 +173,10 @@ function badUrlEnd(source: string, start: int): int {
   return source.length;
 }
 
+/**
+ * @requires c.length >= 1
+ * @ensures implies(c === ")" || c === "(" || c === " " || c === '"', result) && implies(c === "a" || c === "/", !result)
+ */
 function endsBareUrl(c: string): boolean {
   const code = c.charCodeAt(0);
   return (code > 0 && code <= 32) || code === 127 || c === ")" || c === "(" || isQuote(c);

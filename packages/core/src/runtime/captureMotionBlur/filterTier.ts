@@ -21,6 +21,7 @@ const NS = "http://www.w3.org/2000/svg";
 /** Copies per mover; the softening along the motion closes the steps between them. */
 const COPIES = 32;
 export const FILTER_LIGHTER_LEVELS = [0.5, 0.25] as const;
+/** @ensures implies(level < 0.5, result === 8) && implies(0.5 <= level && level < 1, result === 16) */
 const previewCopiesAt = (level: number): number => (level >= 1 ? COPIES : level >= 0.5 ? 16 : 8);
 let previewCopies = COPIES;
 

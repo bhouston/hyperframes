@@ -4,11 +4,19 @@ export const MEDIA_START_BASIS_ATTR = "data-hf-media-start-basis";
 
 export type MediaStartBasis = "local" | "global";
 
+/**
+ * @ensures implies(value === null || value === undefined || value === "" || value === "local", result === "local")
+ * @ensures implies(value === "global", result === "global")
+ */
 export function readMediaStartBasis(value: string | null | undefined): MediaStartBasis {
   return value?.trim().toLowerCase() === "global" ? "global" : "local";
 }
 
 // Nested media time is local by default; only an explicit compatibility marker keeps a root-global value.
+/**
+ * @ensures localByDefault: implies(input.basis === undefined || input.basis === null, Object.is(result, input.hostStart + input.authoredStart))
+ * @ensures implies(input.basis === "global", Object.is(result, input.authoredStart))
+ */
 export function resolveAbsoluteMediaStartSeconds(input: {
   authoredStart: number;
   hostStart: number;
@@ -33,7 +41,11 @@ export function resolveMediaStartSeconds(
   });
 }
 
-/** True when the authored start is already root time, so no host offset applies. */
+/**
+ * True when the authored start is already root time, so no host offset applies.
+ * @ensures implies(result, !input.hasAutoStart && input.authoredStart !== null && input.hostStart !== 0)
+ * @ensures implies(input.basis === undefined || input.basis === null, !result)
+ */
 export function isRootGlobalMediaStart(input: MediaStartInput): boolean {
   return hasLiteralNestedStart(input) && readMediaStartBasis(input.basis) === "global";
 }
@@ -45,6 +57,7 @@ export interface MediaStartInput {
   basis?: string | null;
 }
 
+/** @ensures result === (!input.hasAutoStart && input.authoredStart !== null && input.hostStart !== 0) */
 function hasLiteralNestedStart(input: MediaStartInput): boolean {
   return !input.hasAutoStart && input.authoredStart !== null && input.hostStart !== 0;
 }
@@ -78,6 +91,12 @@ export function cutToHostSlots(
   }, span);
 }
 
+/**
+ * @requires Math.abs(target) <= 1e9 && 0 <= mediaStart && mediaStart <= 1e9 && 0 <= sourceDuration && sourceDuration <= 1e9
+ * @ensures implies(target < sourceDuration, result === target)
+ * @ensures implies(sourceDuration <= mediaStart, result === target)
+ * @ensures implies(target >= sourceDuration && sourceDuration > mediaStart, result >= mediaStart)
+ */
 export function wrapLoopedSourceTime(
   target: number,
   mediaStart: number,

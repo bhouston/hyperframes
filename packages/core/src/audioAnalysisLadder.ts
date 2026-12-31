@@ -72,7 +72,12 @@ export function defaultLadder<Input>(
   return providers.filter((p) => p.capabilities.includes(capability)).map((p) => p.id);
 }
 
-/** Why a provider may not be used at this quality, or null when it may. */
+/**
+ * Why a provider may not be used at this quality, or null when it may.
+ * @ensures implies(quality === "fast", (result === null) === (provider.signal === true))
+ * @ensures implies(quality === "local", (result === null) === provider.local)
+ * @ensures implies(quality !== "fast" && quality !== "local", result === null)
+ */
 export function exclusion<Input>(
   provider: AudioAnalysisProvider<Input>,
   quality: AnalysisQuality,

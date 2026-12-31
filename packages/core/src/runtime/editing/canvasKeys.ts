@@ -79,6 +79,7 @@ const isRecord = (value: unknown): value is Fields =>
   typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
 const isHandle = (value: unknown): value is EditingElementHandle =>
   typeof value === "string" && EDITING_ELEMENT_HANDLE.test(value);
+/** @ensures result === (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) */
 const isNonNegInt = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 const isValidComboText = (value: unknown): value is string =>
@@ -94,6 +95,10 @@ function parseCombos(value: unknown, max = MAX_CANVAS_KEY_COMBOS): string[] | nu
   return value.every(isValidComboText) ? value : null;
 }
 
+/**
+ * @ensures implies(result, typeof value === "number" && Number.isFinite(value))
+ * @ensures implies(value === 0, result)
+ */
 function isStep(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MAX_STEP_PX;
 }
@@ -284,6 +289,10 @@ export function listenFrameKeydown(
   return () => frameKeydownListeners.delete(listener);
 }
 
+/**
+ * @ensures implies(value >= 0, result >= 0) && implies(value <= 0, result <= 0)
+ * @ensures implies(value === 0 || value === 1 || value === 0.5, result === value)
+ */
 function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
 }

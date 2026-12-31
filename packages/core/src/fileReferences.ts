@@ -130,6 +130,7 @@ function instanceValues(el: Element, { instance }: ReferenceScope) {
   return id && id !== instance.id ? undefined : instance.values;
 }
 
+/** @ensures result.raw === raw && !result.composition && !result.follow && result.boundMedia === true */
 function mediaReference(raw: string): Reference {
   return { raw, composition: false, follow: false, boundMedia: true };
 }
@@ -309,6 +310,7 @@ export function readHead(file: string): { text: string; whole: boolean } | null 
   }
 }
 
+/** @ensures implies(path === "index.html" || path === "a.htm" || path === "a/b.CSS", result) && implies(path === "" || path === "a.js" || path === "html", !result) */
 export const isPageOrStylesheet = (path: string) => /\.(?:html?|css)$/i.test(path);
 
 // A composition resolves as the render compiler resolves it; one that leaves the project resolves as written.

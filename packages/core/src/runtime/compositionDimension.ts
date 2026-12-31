@@ -1,14 +1,22 @@
 import { findPageCompositionRoot } from "@hyperframes/parsers/sub-composition-validity";
 import { isHtmlElement } from "./domRealm";
 
-/** A `data-width`/`data-height` length in CSS px as the stage lays it out, fractions kept. */
+/**
+ * A `data-width`/`data-height` length in CSS px as the stage lays it out, fractions kept.
+ * @ensures positiveOrNull: result === null || (0 < result && result < Infinity)
+ * @ensures implies(value === null || value === undefined || value === "" || value === " ", result === null)
+ */
 export function parseLayoutDimension(value: string | null | undefined): number | null {
   if (value == null || value.trim() === "") return null;
   const parsed = Number.parseFloat(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-/** The size the runtime reports to its host: whole px, read with `parseInt` as the renderer does. */
+/**
+ * The size the runtime reports to its host: whole px, read with `parseInt` as the renderer does.
+ * @ensures positiveOrNull: result === null || (0 < result && result < Infinity)
+ * @ensures implies(value === null || value === undefined || value === "" || value === " ", result === null)
+ */
 export function parseCompositionDimension(value: string | null | undefined): number | null {
   if (value == null || value.trim() === "") return null;
   const parsed = Number.parseInt(value, 10);

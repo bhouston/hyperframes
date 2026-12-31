@@ -26,7 +26,11 @@
 
 import { normalizeAudioFxParams, type HfAudioFxParamValues } from "./audioFx.js";
 
-/** 0..1, whatever arrives. NaN reads as the middle rather than as silence. */
+/**
+ * 0..1, whatever arrives. NaN reads as the middle rather than as silence.
+ * @ensures 0 <= result && result <= 1
+ * @ensures implies(0 <= strength && strength <= 1, result === strength) && implies(!Number.isFinite(strength), result === 0.5)
+ */
 function clamp01(strength: number): number {
   return Number.isFinite(strength) ? Math.min(1, Math.max(0, strength)) : 0.5;
 }

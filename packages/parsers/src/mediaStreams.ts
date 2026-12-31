@@ -22,7 +22,11 @@ export function misstatesPcmByteRate(stream: FfprobePcmFields): boolean {
   return declared !== rate * channels * bits;
 }
 
-/** The audio track ffmpeg can decode, as N in `-map 0:a:N`; ffprobe names no codec for one it cannot. */
+/**
+ * The audio track ffmpeg can decode, as N in `-map 0:a:N`; ffprobe names no codec for one it cannot.
+ * @ensures result === null || (0 <= result && result < streams.length)
+ * @ensures implies(streams.length === 0, result === null)
+ */
 export function decodableAudioStream(streams: readonly FfprobeStreamCodec[]): int | null {
   const index = streams
     .filter((stream) => stream.codec_type === "audio")
@@ -32,6 +36,10 @@ export function decodableAudioStream(streams: readonly FfprobeStreamCodec[]): in
 
 const BT601_UNTAGGED_CODECS = new Set(["vp9", "av1"]);
 
+/**
+ * @ensures implies(codedHeight < 720, result === "smpte170m")
+ * @ensures implies(codedHeight >= 720 && codec === "h264", result === "bt709")
+ */
 export function untaggedVideoMatrix(codec: string, codedHeight: number): "bt709" | "smpte170m" {
   return codedHeight >= 720 && !BT601_UNTAGGED_CODECS.has(codec) ? "bt709" : "smpte170m";
 }

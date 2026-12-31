@@ -20,6 +20,7 @@ export interface Affine {
 
 export const IDENTITY: Affine = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
+/** @ensures identityOnTheRight: implies(n.a === 1 && n.b === 0 && n.c === 0 && n.d === 1 && n.e === 0 && n.f === 0 && Math.abs(m.a) <= 1e9 && Math.abs(m.b) <= 1e9 && Math.abs(m.c) <= 1e9 && Math.abs(m.d) <= 1e9 && Math.abs(m.e) <= 1e9 && Math.abs(m.f) <= 1e9, result.a === m.a && result.b === m.b && result.c === m.c && result.d === m.d && result.e === m.e && result.f === m.f) */
 export function multiply(m: Affine, n: Affine): Affine {
   return {
     a: m.a * n.a + m.c * n.b,
@@ -35,6 +36,7 @@ export function translate(m: Affine, x: number, y: number): Affine {
   return multiply(m, { a: 1, b: 0, c: 0, d: 1, e: x, f: y });
 }
 
+/** @ensures singular: implies(m.a === 0 && m.b === 0, result === null) */
 export function invert(m: Affine): Affine | null {
   const det = m.a * m.d - m.b * m.c;
   if (!Number.isFinite(det) || Math.abs(det) < 1e-12) return null;
@@ -48,7 +50,10 @@ export function invert(m: Affine): Affine | null {
   };
 }
 
-/** The four corners of a w×h box under `m`. */
+/**
+ * The four corners of a w×h box under `m`.
+ * @ensures result.length === 4
+ */
 export function corners(m: Affine, w: number, h: number): Array<[number, number]> {
   return [
     [m.e, m.f],

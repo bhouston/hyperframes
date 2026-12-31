@@ -5,6 +5,11 @@ export * from "@hyperframes/parsers/spring-ease";
 
 const SPRING_TOKEN = /^\s*spring\(\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*\)\s*$/;
 
+/**
+ * @requires !Number.isNaN(bounce)
+ * @ensures 0 <= result && result <= 1
+ * @ensures implies(0 <= bounce && bounce <= 1, result === bounce)
+ */
 function clampBounce(bounce: number): number {
   return Math.max(0, Math.min(1, bounce));
 }

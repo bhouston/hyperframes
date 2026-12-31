@@ -3,9 +3,17 @@ import { tokenizer } from "acorn";
 
 const VLQ_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
+/**
+ * @requires -1000000 <= value && value <= 1000000 && Number.isInteger(value)
+ * @ensures result.length >= 1
+ */
 function encodeVlq(value: number): string {
   let vlq = value < 0 ? (-value << 1) | 1 : value << 1;
   let encoded = "";
+  /**
+   * @invariant 0 <= vlq && vlq <= 4000001
+   * @decreases vlq
+   */
   do {
     let digit = vlq & 31;
     vlq >>>= 5;
@@ -77,7 +85,17 @@ const TOKENIZER_OPTIONS = {
   allowImportExportEverywhere: true,
 };
 
+/**
+ * @ensures 0 <= result && result <= source.length
+ * @ensures afterALineBreak: result === 0 || source.charCodeAt(result - 1) === 10 || source.charCodeAt(result - 1) === 13 || source.charCodeAt(result - 1) === 0x2028 || source.charCodeAt(result - 1) === 0x2029
+ * @ensures noLaterNewline: !source.slice(result).includes("\n")
+ */
 function lastLineStartIndex(source: string): number {
+  /**
+   * @invariant -1 <= i && i < source.length
+   * @invariant !source.slice(i + 1).includes("\n")
+   * @decreases i + 1
+   */
   for (let i = source.length - 1; i >= 0; i--) {
     const code = source.charCodeAt(i);
     if (code === 10 || code === 13 || code === 0x2028 || code === 0x2029) {

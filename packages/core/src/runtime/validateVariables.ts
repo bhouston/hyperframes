@@ -33,6 +33,7 @@ export function validateVariables(
   return issues;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

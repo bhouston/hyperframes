@@ -13,6 +13,7 @@ export interface MediaOffset {
 }
 
 const TOLERANCE = 0.1;
+/** @ensures implies(n === 0 || n === 1, result === n) */
 const ceil6 = (n: number) => Math.ceil(n * 1e6 - 1e-4) / 1e6;
 
 /**

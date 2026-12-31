@@ -86,7 +86,10 @@ export function findCanary(name: string): CanaryDefinition | undefined {
   return CANARIES.find((c) => c.name === name);
 }
 
-/** Env-var name for a feature's manual override: `de-parallel-router` → `HF_CANARY_DE_PARALLEL_ROUTER`. */
+/**
+ * Env-var name for a feature's manual override: `de-parallel-router` → `HF_CANARY_DE_PARALLEL_ROUTER`.
+ * @ensures result.startsWith("HF_CANARY_")
+ */
 export function canaryEnvVar(name: string): string {
   return `HF_CANARY_${name.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
 }

@@ -587,6 +587,10 @@ const clientWaitPastFrameDeadline = (kind: EditingRequestKind, params: unknown):
     ? params.waitMs + 1_000
     : 0;
 
+/**
+ * @ensures implies(result, typeof value === "string" && value !== "")
+ * @ensures implies(value === "#a", result)
+ */
 const isSelector = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= MAX_SELECTOR_LENGTH;
 const isHandle = (value: unknown): value is EditingElementHandle =>
@@ -629,6 +633,7 @@ function point(params: unknown): { x: number; y: number } | null {
   return Number.isFinite(x) && Number.isFinite(y) ? { x: x as number, y: y as number } : null;
 }
 
+/** @ensures result === (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) */
 const isOffset = (value: unknown): value is number =>
   Number.isSafeInteger(value) && (value as number) >= 0;
 
@@ -644,6 +649,10 @@ function layerParams(params: unknown): EditingParams<"layers"> | null {
   return { ...(isHandle(group) && { group }), ...(isOffset(offset) && { offset }) };
 }
 
+/**
+ * @ensures implies(result, typeof value === "number" && Number.isFinite(value) && value >= min)
+ * @ensures implies(value === 0 && min <= 0, result)
+ */
 const isDraftPx = (value: unknown, min: number): value is number =>
   Number.isFinite(value) && (value as number) >= min && Math.abs(value as number) <= MAX_DRAFT_PX;
 
@@ -718,6 +727,10 @@ const isPropsShape = (
 const isDraftValue = ([key, value]: [string, unknown]) =>
   DRAFT_GSAP_PROPS.includes(key) && isDraftPx(value, -MAX_DRAFT_PX);
 
+/**
+ * @ensures implies(keys.length === 0, !result)
+ * @ensures implies(keys.length === 1 && (keys[0] === "x" || keys[0] === "y"), result)
+ */
 const setsPosition = (keys: string[]) => keys.includes("x") || keys.includes("y");
 
 function draftPropsWithOneXYWriter(value: unknown, translate: unknown): boolean {

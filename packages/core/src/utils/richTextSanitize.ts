@@ -208,8 +208,16 @@ const isUnseen = (child: ChildNode) =>
 const hfIdOf = (child: ChildNode) =>
   isElementNode(child) ? child.getAttribute("data-hf-id") : null;
 
+/**
+ * @ensures 0 <= result && result <= 4294967295 && Number.isInteger(result)
+ * @ensures implies(text === "", result === 0)
+ */
 function hashOf(text: string): number {
   let hash: int = 0;
+  /**
+   * @invariant 0 <= i && i <= text.length && 0 <= hash && hash <= 4294967295 && implies(i === 0, hash === 0)
+   * @decreases text.length - i
+   */
   for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) >>> 0;
   return hash;
 }
@@ -238,7 +246,10 @@ export function childNames(element: Element): Map<ChildNode, string> {
   return names;
 }
 
-/** Markup that keeps a named child of a text in place through an edit. */
+/**
+ * Markup that keeps a named child of a text in place through an edit.
+ * @ensures implies(name === undefined || name === "", result === null)
+ */
 export const keptChild = (name: string | undefined): string | null =>
   name && SAFE_ATTR_VALUE.test(name) ? `<span ${KEEP}="${name}"></span>` : null;
 
@@ -437,6 +448,10 @@ function keepOwn(element: Element, own: Element, film: FilmText, kept: Map<strin
 }
 
 // The design panel sends a word's background as its longhands.
+/**
+ * @ensures implies(property !== "background-image", !result)
+ * @ensures implies(property === "background-image" && value === "none", !result) && implies(property === "background-image" && value === "url(a.png)", result)
+ */
 const isDrawnBackground = ({ property, value }: Declaration) =>
   property === "background-image" && !/^(?:none|initial|)$/i.test(value);
 
@@ -445,6 +460,7 @@ interface Declaration {
   value: string;
 }
 
+/** @ensures result === property + ": " + value */
 const textOf = ({ property, value }: Declaration) => `${property}: ${value}`;
 
 /** The film's declarations, but for those the edit owns, with the edit's after them. */

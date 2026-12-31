@@ -65,6 +65,10 @@ export interface CompilationResult {
 // avoid shortening authored audio for insignificant probe drift.
 export const MEDIA_DURATION_CLAMP_EPSILON_SECONDS = 0.05;
 
+/**
+ * @ensures implies(result, declaredDuration > maxDuration)
+ * @ensures implies(declaredDuration <= maxDuration, !result)
+ */
 export function shouldClampMediaDuration(declaredDuration: number, maxDuration: number): boolean {
   return declaredDuration > maxDuration + MEDIA_DURATION_CLAMP_EPSILON_SECONDS;
 }
@@ -75,6 +79,8 @@ export function shouldClampMediaDuration(declaredDuration: number, maxDuration: 
  * Non-looping video intentionally keeps an explicit longer slot: browsers and
  * the render frame injector hold its final frame until that authored slot ends.
  * Audio has no frame to hold, so its slot remains bounded by playable source.
+ * @ensures implies(result, tagName === "audio" && declaredDuration > maxDuration)
+ * @ensures implies(tagName === "video", !result)
  */
 export function shouldClampResolvedMediaDuration(
   tagName: ResolvedMediaElement["tagName"],
@@ -108,6 +114,7 @@ function hasAttr(tag: string, name: string): boolean {
   return sourceAttribute(tag, name) !== undefined;
 }
 
+/** @ensures implies(tag === "", result === "") */
 function injectAttr(tag: string, attr: string, value: string): string {
   return tag.replace(/>$/, ` ${attr}="${value}">`);
 }

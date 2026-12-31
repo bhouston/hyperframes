@@ -29,6 +29,7 @@ interface CaptionOverride {
   fontFamily?: string;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isCaptionOverride(value: unknown): value is CaptionOverride {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

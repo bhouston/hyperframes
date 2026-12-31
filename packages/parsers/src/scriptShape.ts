@@ -16,6 +16,7 @@ const printOnly = (tagged: WeakSet<object>) =>
     ["shorthand", (holder) => holder.key?.name !== "__proto__"],
   ]);
 
+/** @ensures implies(result, key === "value" && typeof value === "number") */
 const isNumberLiteral = (holder: Shape, key: string, value: unknown) =>
   key === "value" && typeof value === "number" && holder.type === "Literal";
 

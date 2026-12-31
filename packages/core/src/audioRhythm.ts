@@ -62,6 +62,10 @@ const TIGHTNESS = 100;
 /** The onset curve peaks this much ahead of where listeners place the beat, so beats move this much later. */
 const ONSET_LAG_SECONDS = 0.015;
 
+/**
+ * @ensures implies(t >= 0, result >= 0) && implies(t <= 0, result <= 0)
+ * @ensures implies(t === 0 || t === 1 || t === 0.5, result === t)
+ */
 const round = (t: number) => Math.round(t * 1000) / 1000;
 
 function bandEdges(): number[] {
@@ -218,6 +222,10 @@ interface LagRange {
   longest: number;
 }
 
+/**
+ * @requires 0 < fps && fps <= 1e6
+ * @ensures 1 <= result.shortest
+ */
 const fullRange = (fps: number): LagRange => ({
   shortest: Math.max(1, Math.floor((60 / FASTEST_BPM) * fps)),
   longest: Math.ceil((60 / SLOWEST_BPM) * fps),
@@ -361,6 +369,7 @@ function onsetLift(frames: number[], local: Float64Array): number {
   return overall > 0 ? onBeats / overall - 1 : 0;
 }
 
+/** @ensures implies(values.length === 0, result === 0) */
 const mean = (values: readonly number[]) =>
   values.reduce((a, b) => a + b, 0) / (values.length || 1);
 
@@ -444,6 +453,10 @@ export function medianInterval(times: readonly number[]): number | null {
   return gaps.length ? gaps[gaps.length >> 1]! : null;
 }
 
+/**
+ * @ensures result.beats.times.length === 0 && result.downbeats.times.length === 0 && result.downbeats.meter === null
+ * @ensures Object.is(result.beats.confidence, confidence) && result.beats.reason === reason
+ */
 const noRhythm = (confidence: number, reason = "no steady beat"): Rhythm => ({
   beats: { times: [], confidence, reason },
   downbeats: { times: [], meter: null, confidence: "low" },
@@ -455,7 +468,11 @@ const SHORTEST_SECONDS = 6;
 /** Below this the beats are more likely the tracker's own grid than the music's. */
 export const STEADY_BEAT_CONFIDENCE = 0.15;
 
-/** Clarity of the period, scaled down when the beats are under three times as strong as the onsets around them. */
+/**
+ * Clarity of the period, scaled down when the beats are under three times as strong as the onsets around them.
+ * @requires !Number.isNaN(clarity) && !Number.isNaN(lift)
+ * @ensures result >= 0
+ */
 const beatConfidence = (clarity: number, lift: number) =>
   round(Math.max(0, Math.min(1, clarity)) * Math.max(0, Math.min(1, lift / 3)));
 

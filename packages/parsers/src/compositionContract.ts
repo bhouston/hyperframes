@@ -109,23 +109,48 @@ export function parseNumeric(value: string | null | undefined): number | null {
 
 const REFERENCE_ID_PATTERN = /^[A-Za-z0-9_.:-]+$/;
 
+/**
+ * @requires 0 <= index && index < value.length
+ * @ensures result === (value.charCodeAt(index) >= 48 && value.charCodeAt(index) <= 57)
+ */
 function isAsciiDigitAt(value: string, index: int): boolean {
   const code = value.charCodeAt(index);
   return code >= 48 && code <= 57;
 }
 
+/**
+ * @requires -1 <= start && start < value.length
+ * @ensures -1 <= result && result <= start
+ * @ensures stopsBeforeTheDigits: result < 0 || !(value.charCodeAt(result) >= 48 && value.charCodeAt(result) <= 57)
+ */
 function skipDigitsLeft(value: string, start: int): int {
   let cursor: int = start;
+  /**
+   * @invariant -1 <= cursor && cursor <= start
+   * @decreases cursor + 1
+   */
   while (cursor >= 0 && isAsciiDigitAt(value, cursor)) cursor--;
   return cursor;
 }
 
+/**
+ * @requires -1 <= start && start < value.length
+ * @ensures -1 <= result && result <= start
+ */
 function skipWhitespaceLeft(value: string, start: int): int {
   let cursor: int = start;
+  /**
+   * @invariant -1 <= cursor && cursor <= start
+   * @decreases cursor + 1
+   */
   while (cursor >= 0 && (value[cursor] ?? "").trim() === "") cursor--;
   return cursor;
 }
 
+/**
+ * @ensures result === null || (0 <= result && result < value.length)
+ * @ensures implies(value === "", result === null)
+ */
 function findMagnitudeStart(value: string): int | null {
   const last = value.length - 1;
   if (last < 0 || !isAsciiDigitAt(value, last)) return null;
@@ -134,6 +159,10 @@ function findMagnitudeStart(value: string): int | null {
   return cursor + 1;
 }
 
+/**
+ * @ensures implies(value === "", result === null)
+ * @ensures result === null || (Number.isFinite(result.magnitude) && (result.operator === "+" || result.operator === "-"))
+ */
 function parseReferenceOffset(
   value: string,
 ): { refId: string; operator: "+" | "-"; magnitude: number } | null {
@@ -154,6 +183,8 @@ function parseReferenceOffset(
 /**
  * Parse the data-start grammar: absolute seconds, `clip-id`, or
  * `clip-id +/- offset`, where references resolve to the referenced clip's end.
+ * @ensures implies(raw === null || raw === undefined || raw === "", result === null)
+ * @ensures finiteTimes: result === null || (result.kind === "absolute" ? Number.isFinite(result.value) : Number.isFinite(result.offset))
  */
 export function parseStartExpression(raw: string | null | undefined): ReferenceExpression | null {
   const normalized = (raw ?? "").trim();

@@ -426,6 +426,10 @@ function warnScriptVolume(el: HTMLMediaElement): void {
   );
 }
 
+/**
+ * @ensures 0 <= result && result <= 1
+ * @ensures implies(0 <= volume && volume <= 1, result === volume)
+ */
 function clampVolume(volume: number): number {
   if (!Number.isFinite(volume)) return 1;
   return Math.max(0, Math.min(1, volume));

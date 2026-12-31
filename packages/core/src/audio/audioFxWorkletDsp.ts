@@ -54,6 +54,10 @@ class EnvBank {
   }
 }
 
+/**
+ * @requires Math.abs(envDb) <= 1e3 && Math.abs(thresholdDb) <= 1e3 && 1 <= ratio && ratio <= 1e3 && 0 <= kneeDb && kneeDb <= 1e3
+ * @ensures implies(envDb - thresholdDb <= -kneeDb, result === 0)
+ */
 function kneeGain(envDb: number, thresholdDb: number, ratio: number, kneeDb: number): number {
   const over = envDb - thresholdDb;
   if (kneeDb > 0 && over > -kneeDb && over < kneeDb) {

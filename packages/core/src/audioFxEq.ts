@@ -64,6 +64,10 @@ export const HF_AUDIO_EQ_5: readonly HfAudioEqBand[] = [
   { name: "Air", frequency: 9000, gain: 0, kind: "highshelf" },
 ];
 
+/**
+ * @ensures -HF_AUDIO_EQ_RANGE_DB <= result && result <= HF_AUDIO_EQ_RANGE_DB
+ * @ensures implies(-HF_AUDIO_EQ_RANGE_DB <= db && db <= HF_AUDIO_EQ_RANGE_DB, result === db)
+ */
 const clampGain = (db: number): number =>
   Number.isFinite(db) ? Math.max(-HF_AUDIO_EQ_RANGE_DB, Math.min(HF_AUDIO_EQ_RANGE_DB, db)) : 0;
 
@@ -110,9 +114,17 @@ export function addAudioEq(
   };
 }
 
-/** Every EQ in a chain, in the order their first band appears. */
+/**
+ * Every EQ in a chain, in the order their first band appears.
+ * @ensures result.length <= chain.nodes.length
+ * @ensures result.every((id) => id !== "")
+ */
 export function audioEqIds(chain: HfAudioFxChain): string[] {
   const seen: string[] = [];
+  /**
+   * @invariant 0 <= i && i <= chain.nodes.length && seen.length <= i && seen.every((id) => id !== "")
+   * @decreases chain.nodes.length - i
+   */
   for (let i = 0; i < chain.nodes.length; i++) {
     const node = chain.nodes[i]!;
     if (node.fromEq && !seen.includes(node.fromEq)) seen.push(node.fromEq);

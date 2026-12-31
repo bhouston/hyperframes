@@ -537,6 +537,10 @@ export type ClipTweenRetime =
       newDuration: number;
     };
 
+/**
+ * @ensures implies(r.kind === "shift", result)
+ * @ensures implies(r.kind !== "shift" && result, r.oldDuration > 0 && r.newDuration > 0)
+ */
 const isLiveRetime = (r: ClipTweenRetime) =>
   r.kind === "shift" || (r.oldDuration > 0 && r.newDuration > 0);
 
@@ -858,6 +862,12 @@ function shiftedLabelPosition(position: string, delta: number): string {
   return offset > 0 ? `${label}+=${offset}` : `${label}-=${-offset}`;
 }
 
+/**
+ * @requires Math.abs(position) <= 1e9 && Math.abs(delta) <= 1e9
+ * @ensures neverNegative: result >= 0
+ * @ensures implies(position + delta <= 0, result === 0)
+ * @ensures implies(position === 1.5 && delta === 1, result === 2.5)
+ */
 function shiftedPosition(position: number, delta: number): number {
   return Math.max(0, Math.round((position + delta) * 1000) / 1000);
 }
@@ -1332,7 +1342,10 @@ function valueNodeToRecord(valueNode: Node, source: string): Record<string, numb
   return record;
 }
 
-/** True when a keyframe value record carries the synthetic `_auto` marker. */
+/**
+ * True when a keyframe value record carries the synthetic `_auto` marker.
+ * @ensures implies(record._auto !== undefined, result)
+ */
 function recordHasAuto(record: Record<string, number | string>): boolean {
   return "_auto" in record;
 }
@@ -2900,6 +2913,10 @@ export function syncPositionHoldsBeforeKeyframes(script: string, previous?: stri
   return result;
 }
 
+/**
+ * @ensures implies(pct >= 0, result >= 0)
+ * @ensures implies(pct === 0 || pct === 50 || pct === 100, result === pct)
+ */
 const roundPct = (pct: number) => Math.round(pct * 1000) / 1000;
 
 const LINEAR_RUN = new Set(["none", "linear"]);

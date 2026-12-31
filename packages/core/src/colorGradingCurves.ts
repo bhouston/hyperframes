@@ -25,6 +25,10 @@ function endpointSlope(
   return slope;
 }
 
+/**
+ * @requires 0 <= index && index < values.length
+ * @ensures Object.is(result, values[index])
+ */
 function valueAt<T>(values: readonly T[], index: number): T {
   const value = values[index];
   if (value === undefined) throw new RangeError("Color curve points must be contiguous");
@@ -99,6 +103,10 @@ function validateOutputRange(
   }
 }
 
+/**
+ * @requires start[0] === 0 && end[0] === 1 && Math.abs(start[1]) <= 100 && Math.abs(end[1]) <= 100 && Math.abs(startTangent) <= 100 && Math.abs(endTangent) <= 100
+ * @ensures implies(input <= 0, result === start[1])
+ */
 function interpolateCurveSegment(
   input: number,
   start: HfColorCurvePoint,

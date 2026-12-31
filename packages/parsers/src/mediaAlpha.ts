@@ -1,5 +1,9 @@
 const ALPHA_PIX_FMT_RE = /^(?:yuva|rgba|argb|bgra|abgr|gbrap|ya|ayuv|pal8$|vuya$|uyva$)/i;
 
+/**
+ * @ensures implies(pixFmt === undefined || pixFmt === "yuv420p" || pixFmt === "", !result)
+ * @ensures implies(pixFmt === "yuva420p" || pixFmt === "rgba", result)
+ */
 export function pixelFormatHasAlpha(pixFmt: string | undefined): boolean {
   return pixFmt !== undefined && ALPHA_PIX_FMT_RE.test(pixFmt);
 }
@@ -18,7 +22,11 @@ export function videoStreamHasAlpha(stream: FfprobeAlphaFields): boolean {
   );
 }
 
-/** The decoder that reads a VP8/VP9 alpha side channel; ffmpeg's native ones drop it. */
+/**
+ * The decoder that reads a VP8/VP9 alpha side channel; ffmpeg's native ones drop it.
+ * @ensures implies(codecName === "vp9", result === "libvpx-vp9") && implies(codecName === "vp8", result === "libvpx")
+ * @ensures implies(codecName === undefined || codecName === "h264" || codecName === "", result === null)
+ */
 export function alphaDecoderFor(codecName: string | undefined): "libvpx-vp9" | "libvpx" | null {
   const codec = codecName?.toLowerCase();
   if (codec === "vp9") return "libvpx-vp9";
@@ -53,7 +61,11 @@ export function decodedFrameHasAlpha(probeJson: string): boolean | undefined {
   }
 }
 
-/** VP8/VP9: the decoded first frame decides, not the tag (Chrome tags every recording); unreadable counts as alpha. */
+/**
+ * VP8/VP9: the decoded first frame decides, not the tag (Chrome tags every recording); unreadable counts as alpha.
+ * @ensures implies(codecName === "vp9" || codecName === "vp8", result === (decodedPlane !== false))
+ * @ensures implies(codecName === undefined, result === declaresAlpha)
+ */
 export function videoHasAlpha(
   codecName: string | undefined,
   declaresAlpha: boolean,

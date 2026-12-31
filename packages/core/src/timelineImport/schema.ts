@@ -81,12 +81,21 @@ export type ParseTimelineResult =
 
 type Rec = Record<string, unknown>;
 
+/** @ensures result === (typeof v === "object" && v !== null && !Array.isArray(v)) */
 const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
+/** @ensures result === (typeof v === "string") */
 const isStr = (v: unknown): v is string => typeof v === "string";
+/** @ensures result === (typeof v === "number" && Number.isFinite(v)) */
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+/** @ensures result === (v === "video" || v === "audio" || v === "image") */
 const isKind = (v: unknown): v is ImportClipKind => v === "video" || v === "audio" || v === "image";
 const END_TOLERANCE = 1e-6;
 
+/**
+ * @ensures implies(v === undefined || v === null, result === null)
+ * @ensures implies(typeof v === "number" && Number.isFinite(v), result === v)
+ * @ensures implies(typeof v === "string" || v === Infinity, result === undefined)
+ */
 function nullableNum(v: unknown): number | null | undefined {
   if (v === undefined || v === null) return null;
   return isNum(v) ? v : undefined;

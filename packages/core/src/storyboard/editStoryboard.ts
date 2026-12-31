@@ -59,6 +59,10 @@ function frameBounds(lines: string[]): FrameBounds[] {
   return bounds;
 }
 
+/**
+ * @ensures result === "" || result === "\r"
+ * @ensures implies(line === undefined || line === "" || line === "a", result === "") && implies(line === "a\r", result === "\r")
+ */
 function carriageReturn(line: string | undefined): string {
   return line?.endsWith("\r") ? "\r" : "";
 }

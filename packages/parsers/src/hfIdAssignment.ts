@@ -18,8 +18,16 @@ const isEmptyTagOfAnEarlierSave = (el: Element): boolean =>
   /^(?:head|body)$/i.test(el.tagName) && !el.attributes.length && !el.firstChild;
 
 // 32-bit FNV-1a. Pure, deterministic, no crypto, no Math.random.
+/**
+ * @ensures unsigned32Bit: 0 <= result && result <= 4294967295 && Number.isInteger(result)
+ * @ensures implies(str === "", result === 2166136261)
+ */
 function fnv1a(str: string): number {
   let h = 0x811c9dc5;
+  /**
+   * @invariant 0 <= i && i <= str.length && implies(i === 0, h === 2166136261)
+   * @decreases str.length - i
+   */
   for (let i = 0; i < str.length; i++) {
     h ^= str.charCodeAt(i);
     h = Math.imul(h, 0x01000193);

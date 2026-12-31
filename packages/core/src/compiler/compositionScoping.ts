@@ -7,6 +7,7 @@ import { SCENE_PARTS_META } from "../sceneParts";
 const AUTHORED_ROOT_ID_ATTR = "data-hf-authored-id";
 const INNER_ROOT_ATTR = "data-hf-inner-root";
 
+/** @ensures implies(value === "", result === "") && implies(value === "a-1", result === "a-1") */
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -45,6 +46,10 @@ function normalizeAuthoredRootIdSelector(selector: string, authoredRootId?: stri
  *  bare composition-root selector and for remapped document-level selectors.
  *  Relies on `:has()` (Chrome 105 / Safari 15.4 / Firefox 121) — an existing
  *  baseline for the bare-root case, noted here for new callers. */
+/**
+ * @ensures result.startsWith(scope)
+ * @ensures result.includes(", ")
+ */
 function compositionBoxSelector(scope: string): string {
   return `${scope}:not(:has([${INNER_ROOT_ATTR}])), ${scope} > [${INNER_ROOT_ATTR}]`;
 }

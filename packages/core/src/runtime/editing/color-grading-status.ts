@@ -36,6 +36,10 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const gradingRuntime = (): GradingRuntime | undefined =>
   (Reflect.get(window, "__hf") as { colorGrading?: GradingRuntime } | undefined)?.colorGrading;
 
+/**
+ * @ensures implies(value === null || value === "", result)
+ * @ensures implies(value === undefined || typeof value === "number", !result)
+ */
 const isTargetText = (value: unknown) =>
   value === null || (typeof value === "string" && value.length <= MAX_TARGET_TEXT);
 

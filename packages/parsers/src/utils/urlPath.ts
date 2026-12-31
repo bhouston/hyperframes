@@ -1,8 +1,20 @@
 import type { int } from "@verifyscript/core";
+/**
+ * @ensures result.length <= value.length
+ * @ensures implies(value === "", result === "")
+ */
 export function linkAsBrowsersReadIt(value: string): string {
   let start: int = 0;
   let end: int = value.length;
+  /**
+   * @invariant 0 <= start && start <= end && end === value.length
+   * @decreases end - start
+   */
   while (start < end && value.charCodeAt(start) <= 0x20) start++;
+  /**
+   * @invariant 0 <= start && start <= end && end <= value.length
+   * @decreases end
+   */
   while (end > start && value.charCodeAt(end - 1) <= 0x20) end--;
   return value.slice(start, end).replace(/[\t\n\r]/g, "");
 }
@@ -23,6 +35,10 @@ export function decodeWellFormedEscapes(path: string): string {
   });
 }
 
+/**
+ * @ensures result.basePath.length + result.suffix.length === urlValue.length
+ * @ensures implies(urlValue === "a?b#c", result.basePath === "a" && result.suffix === "?b#c") && implies(urlValue === "a#b?c", result.basePath === "a" && result.suffix === "#b?c")
+ */
 export function splitUrlSuffix(urlValue: string): { basePath: string; suffix: string } {
   const queryIdx = urlValue.indexOf("?");
   const hashIdx = urlValue.indexOf("#");

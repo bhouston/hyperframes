@@ -18,7 +18,11 @@ interface BeatFileData {
 const STUDIO_PROJECTS = "/api/projects/";
 const STUDIO_PREVIEW = "/preview/";
 
-/** Where the project path starts in a Studio preview URL, or -1 (`assets/preview/` is a folder). */
+/**
+ * Where the project path starts in a Studio preview URL, or -1 (`assets/preview/` is a folder).
+ * @ensures result === -1 || (0 < result && result <= src.length)
+ * @ensures implies(src === "" || src === "assets/preview/a.mp3", result === -1)
+ */
 function studioPreviewPathStart(src: string): number {
   const projectsIdx = src.indexOf(STUDIO_PROJECTS);
   if (projectsIdx === -1) return -1;

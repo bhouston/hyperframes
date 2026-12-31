@@ -5,6 +5,7 @@ import { elementForHandle } from "../editingHandles";
 
 export const MAX_FONT_FACES = 256;
 
+/** @ensures value.startsWith(result) */
 const cut = (value: string) => value.slice(0, MAX_ELEMENT_VALUE);
 
 function sameOriginRules(): CSSRule[] {

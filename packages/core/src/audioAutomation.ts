@@ -90,7 +90,11 @@ export type HfAutomationTarget =
   | { kind: "fx"; nodeId: string; param: string }
   | { kind: "preset"; presetId: string };
 
-/** Split a target string. Returns null for anything unrecognised. */
+/**
+ * Split a target string. Returns null for anything unrecognised.
+ * @ensures implies(target === "volume", result !== null && result.kind === "volume") && implies(target === "rate", result !== null && result.kind === "rate")
+ * @ensures implies(target === "", result === null)
+ */
 export function parseAutomationTarget(target: string): HfAutomationTarget | null {
   if (target === VOLUME_TARGET) return { kind: "volume" };
   if (target === RATE_TARGET) return { kind: "rate" };
@@ -108,6 +112,7 @@ export function parseAutomationTarget(target: string): HfAutomationTarget | null
   return { kind: "fx", nodeId, param };
 }
 
+/** @ensures result === "fx." + nodeId + "." + param */
 export function fxAutomationTarget(nodeId: string, param: string): string {
   return `fx.${nodeId}.${param}`;
 }
@@ -123,6 +128,7 @@ const PRESET_TARGET_KEY = "preset";
  * node-by-node. The graph wraps a preset's run in a wet/dry pair instead, and
  * this drives the blend: 0 is the dry signal untouched, 1 is the preset fully
  * applied, and between them it crossfades.
+ * @ensures result === "fx.preset." + presetId
  */
 export function presetAutomationTarget(presetId: string): string {
   return `fx.${PRESET_TARGET_KEY}.${presetId}`;
@@ -175,12 +181,20 @@ export const VOLUME_RANGE: AutomationRange = {
   default: 1,
 };
 
-/** Bounded sampling for volume curves drawn as straight pieces by the PCM baker. */
+/**
+ * Bounded sampling for volume curves drawn as straight pieces by the PCM baker.
+ * @ensures bounded: implies(!Number.isNaN(duration), 2 <= result && result <= 4096)
+ */
 export function volumeSegmentSampleCount(duration: number): number {
   return Math.min(4096, Math.max(2, Math.ceil(duration * 30)));
 }
 
-/** Whether the segment leaving `point` bends: by `curve`, or through a `viaX`/`viaY` point. */
+/**
+ * Whether the segment leaving `point` bends: by `curve`, or through a `viaX`/`viaY` point.
+ * @ensures implies(point.curve === undefined && point.viaX === undefined, !result)
+ * @ensures implies(point.viaX !== undefined && point.viaY !== undefined, result)
+ * @ensures implies(point.curve === 0 && point.viaY === undefined, !result)
+ */
 export function isBentSegment(point: Pick<HfAutomationPoint, "curve" | "viaX" | "viaY">): boolean {
   return Boolean(point.curve) || (point.viaX !== undefined && point.viaY !== undefined);
 }
@@ -276,6 +290,9 @@ export function resolveAutomationRange(
  *
  * Not `Number(raw)`: that turns `null`, `""` and `[]` into 0, which for an
  * envelope means a silent drop to zero rather than a point the reader rejects.
+ * @ensures result === null || Number.isFinite(result)
+ * @ensures noDropToZero: implies(raw === null || raw === "" || raw === undefined || typeof raw === "boolean", result === null)
+ * @ensures implies(typeof raw === "number" && Number.isFinite(raw), Object.is(result, raw))
  */
 function numberOrNull(raw: unknown): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
@@ -286,6 +303,10 @@ function numberOrNull(raw: unknown): number | null {
   return null;
 }
 
+/**
+ * @ensures -1 <= result && result <= 1
+ * @ensures implies(v === null || v === undefined, result === 0)
+ */
 function clampCurve(v: unknown): number {
   const n = numberOrNull(v);
   if (n === null || n === 0) return 0;
@@ -305,6 +326,9 @@ function clampCurve(v: unknown): number {
  * separately could land a bend exactly on the straight line and flatten it mid-drag.
  * A steep departure is a smooth curve doing what it was asked; what must never
  * happen is a crease, and that is the sampler's job below, not a limit here.
+ * @ensures insideTheSegment: result === null || (0.001 <= result.x && result.x <= 0.999 && 0.001 <= result.y && result.y <= 0.999)
+ * @ensures implies(rawX === undefined || rawY === undefined, result === null)
+ * @ensures notOnTheLine: result === null || result.x !== result.y
  */
 function clampVia(rawX: unknown, rawY: unknown): { x: number; y: number } | null {
   const x = numberOrNull(rawX);
@@ -325,6 +349,8 @@ function clampVia(rawX: unknown, rawY: unknown): { x: number; y: number } | null
  * pointer happened to ask for. Without it a lane's attribute claims a shape the
  * renderer quietly declines to draw, and the two only agree once the file makes a
  * round trip.
+ * @ensures result === null || (0.001 <= result.viaX && result.viaX <= 0.999 && 0.001 <= result.viaY && result.viaY <= 0.999)
+ * @ensures implies(viaX === undefined || viaY === undefined, result === null)
  */
 export function steadyViaPoint(
   viaX: number | undefined,
@@ -525,6 +551,9 @@ export function applyCurve(x: number, curve: number | undefined): number {
  * Deep bends therefore come out tight and steep near the breakpoint they lean on.
  * That is the shape being asked for, and it stays a single smooth arc while doing
  * it — no join, no inflection, no crease.
+ * @requires 0.0011 <= viaX && viaX <= 0.998 && 0.0011 <= viaY && viaY <= 0.998
+ * @ensures weightInRange: 1 <= result.w && result.w <= 1e6
+ * @ensures implies(viaX === 0.5 && viaY === 0.5, result.w === 1 && result.cx === 0.5 && result.cy === 0.5)
  */
 function viaConic(viaX: number, viaY: number): { cx: number; cy: number; w: number } {
   const dx = viaX - 0.5;
@@ -667,6 +696,10 @@ export function shiftAutomationLane(
   return { ...lane, points: [...samples, ...later] };
 }
 
+/**
+ * @ensures implies(n >= 0, result >= 0) && implies(n <= 0, result <= 0)
+ * @ensures implies(n === 0, result === 0)
+ */
 const roundMicro = (n: number) => Math.round(n * 1e6) / 1e6;
 
 function readableChain(fxChain: string | null | undefined): HfAudioFxChain | undefined {
@@ -701,9 +734,18 @@ export function shiftAutomationAttr(
   }
 }
 
-/** A ramp affects the clip as soon as its segment starts, even if the next point lies past the end. */
+/**
+ * A ramp affects the clip as soon as its segment starts, even if the next point lies past the end.
+ * @ensures implies(lane.points.length <= 1, result)
+ * @ensures implies(lane.points.length >= 2 && lane.points[0].t < end && lane.points[0].v !== lane.points[1].v, !result)
+ */
 export function isConstantLane(lane: HfAutomationLane, end = Infinity): boolean {
   const { points } = lane;
+  /**
+   * @invariant 1 <= i && (i <= points.length || i === 1)
+   * @invariant implies(i > 1, points[0].v === points[1].v)
+   * @decreases points.length + 1 - i
+   */
   for (let i = 1; i < points.length; i++) {
     const left = points[i - 1]!;
     if (left.t >= end) break;

@@ -77,11 +77,19 @@ export function suggestMatchingPreset(
   return aspectMatches.find((preset) => tierOf(preset) === tierOf(chosen));
 }
 
-/** `landscape-4k` → `-4k`, `portrait` → `` (1080p). */
+/**
+ * `landscape-4k` → `-4k`, `portrait` → `` (1080p).
+ * @ensures implies(preset === "landscape" || preset === "portrait" || preset === "square", result === "")
+ * @ensures implies(preset === "landscape-4k" || preset === "portrait-4k" || preset === "square-4k", result === "-4k")
+ */
 const tierOf = (preset: CanvasResolution) =>
   preset.includes("-") ? preset.slice(preset.indexOf("-")) : "";
 
-/** Integer-safe aspect compare. A smaller preset may be under a pixel off on its long side (854×480 at 16:9). */
+/**
+ * Integer-safe aspect compare. A smaller preset may be under a pixel off on its long side (854×480 at 16:9).
+ * @requires target.width > 0 && target.height > 0 && compositionWidth > 0 && compositionHeight > 0
+ * @ensures largerNeedsTheExactAspect: implies(result && target.width >= compositionWidth, Math.abs(target.width * compositionHeight - target.height * compositionWidth) === 0)
+ */
 function fitsAspect(
   target: { width: number; height: number },
   compositionWidth: number,
@@ -92,6 +100,10 @@ function fitsAspect(
   return target.width < compositionWidth && drift < Math.min(compositionWidth, compositionHeight);
 }
 
+/**
+ * @ensures (result === "landscape") === (width > height)
+ * @ensures (result === "portrait") === (width < height)
+ */
 function describeOrientation(width: number, height: number): string {
   if (width > height) return "landscape";
   if (width < height) return "portrait";

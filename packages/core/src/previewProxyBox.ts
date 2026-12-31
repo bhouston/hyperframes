@@ -32,6 +32,10 @@ export type ProxyPriorityHint = {
   playing?: boolean;
 };
 
+/**
+ * @ensures implies(!priority && !background && !playing, result === undefined)
+ * @ensures implies(priority === true && playing === true, result === "1;playing") && implies(!priority && background === true && !playing, result === "0")
+ */
 export function formatProxyPriorityHeader({
   priority,
   background,
@@ -122,12 +126,14 @@ export function isOversizedForPreview(facts: PreviewSourceFacts, box: PreviewPro
   return box.width * box.height <= HEAVY_PIXEL_SHARE * facts.width * facts.height;
 }
 
+/** @ensures implies(facts.bitDepth > 8 || facts.bitrate >= HEAVY_BITRATE, result) */
 export function isHeavyForPreview(facts: PreviewSourceFacts, copyBox: PreviewProxyBox): boolean {
   return (
     isOversizedForPreview(facts, copyBox) || facts.bitDepth > 8 || facts.bitrate >= HEAVY_BITRATE
   );
 }
 
+/** @ensures implies(level < 1 && facts.bitDepth > 8, result) */
 export function wantsLighterCopy(
   facts: PreviewSourceFacts,
   box: PreviewProxyBox,

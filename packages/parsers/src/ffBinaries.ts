@@ -49,6 +49,7 @@ const pathLookupCache = new Map<FfBinaryName, string>();
 const MISS_TTL_MS = 5_000;
 const lastMissAt = new Map<FfBinaryName, number>();
 
+/** @ensures implies(candidate === "ffmpeg", result === "ffmpeg") */
 function candidateFileName(candidate: string): string {
   return candidate.split(/[\\/]/).at(-1)?.toLowerCase() ?? candidate.toLowerCase();
 }
@@ -315,6 +316,8 @@ export function concatListText(
 /**
  * Concat input for a list HyperFrames wrote: entries open only as local mov, matroska or concat
  * files (an ffconcat entry is followed in safe mode), and `-xerror` fails at a refused entry.
+ * @ensures pathComesLast: result.length === 11 && result[10] === concatListPath && result[9] === "-i"
+ * @ensures onlyLocalFiles: result.length === 11 && result[1] === "-protocol_whitelist" && result[2] === "file"
  */
 export function concatListInputArgs(concatListPath: string): string[] {
   return [
@@ -403,6 +406,10 @@ export const fromEmptyFolder = <T>(work: () => T): T => emptyFolderScope.run(tru
 export const ffmpegCwd = (): string | undefined =>
   emptyFolderScope.getStore() ? ffmpegWorkingDir() : undefined;
 
+/**
+ * @ensures implies(container === undefined, result.length === 0)
+ * @ensures implies(container !== undefined, result.length === 4 && result[1] === "file" && result[3] === container)
+ */
 export function localContainerInputArgs(container: "mov" | "matroska" | undefined): string[] {
   return container ? ["-protocol_whitelist", "file", "-format_whitelist", container] : [];
 }

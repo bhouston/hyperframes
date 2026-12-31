@@ -733,6 +733,11 @@ function standDown(w: CompositeWindow, config: Config, why: CaptureDefect | null
   w.__hfMotionBlur = { report, probe: report, suspend: suspendCaptureMotionBlur };
 }
 
+/**
+ * @ensures result.state === "off" && result.movers === 0 && result.frames === 0 && result.failures === 0
+ * @ensures implies(why === null, result.reason === null && result.reasonCode === null)
+ * @ensures Object.is(result.shutterDeg, config.shutterDeg) && Object.is(result.phaseDeg, config.phaseDeg)
+ */
 function offReport(config: Config, why: CaptureDefect | null): Report {
   return {
     state: "off",

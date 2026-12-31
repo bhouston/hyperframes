@@ -15,11 +15,19 @@ export interface AudioFades {
 
 export const NO_FADES: Readonly<AudioFades> = Object.freeze({ fadeIn: 0, fadeOut: 0 });
 
+/**
+ * @ensures 0 <= result && result < Infinity
+ * @ensures implies(0 < value && value < Infinity, result === value) && implies(!(value > 0), result === 0)
+ */
 function finiteFadeSeconds(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-/** Attribute text as seconds: finite and positive, else 0 (no fade). */
+/**
+ * Attribute text as seconds: finite and positive, else 0 (no fade).
+ * @ensures 0 <= result && result < Infinity
+ * @ensures implies(raw === null || raw === undefined || raw === "", result === 0)
+ */
 export function readFadeSeconds(raw: string | null | undefined): number {
   if (raw == null || raw === "") return 0;
   return finiteFadeSeconds(Number.parseFloat(raw));
@@ -32,7 +40,12 @@ export function readElementFades(el: { getAttribute(name: string): string | null
   };
 }
 
-/** Scale fades that outrun the clip so they meet inside it. Infinite duration keeps them as authored. */
+/**
+ * Scale fades that outrun the clip so they meet inside it. Infinite duration keeps them as authored.
+ * @ensures result.fadeIn >= 0 && result.fadeOut >= 0
+ * @requires 0 <= fades.fadeIn && fades.fadeIn <= 1e6 && 0 <= fades.fadeOut && fades.fadeOut <= 1e6
+ * @ensures infiniteClipKeepsTheFades: implies(!Number.isFinite(duration) || duration <= 0, result.fadeIn === fades.fadeIn && result.fadeOut === fades.fadeOut)
+ */
 export function clampFadesToDuration(fades: AudioFades, duration: number): AudioFades {
   const fadeIn = finiteFadeSeconds(fades.fadeIn);
   const fadeOut = finiteFadeSeconds(fades.fadeOut);
@@ -59,6 +72,10 @@ export function formatFadeSeconds(seconds: number): string {
   return Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(2).replace(/0+$/, "");
 }
 
+/**
+ * @ensures 0 <= result && result <= 1
+ * @ensures implies(0 <= value && value <= 1, result === value)
+ */
 function clamp01(value: number): number {
   if (!Number.isFinite(value) || value < 0) return 0;
   return value > 1 ? 1 : value;

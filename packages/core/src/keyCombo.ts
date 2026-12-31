@@ -98,6 +98,7 @@ export function matchCombo(e: ComboEvent, c: Combo): boolean {
   return modsOk && (c.named ? namedMatches(e, c.key) : charMatches(e, c));
 }
 
+/** @ensures implies(typeof navigator === "undefined", !result) */
 export const isMacPlatform = (): boolean =>
   typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
 

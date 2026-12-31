@@ -14,14 +14,22 @@ export const MEDIA_TAGS = new Set(["video", "audio", "img"]);
 const AUDIO_TIMELINE_TAGS = new Set(["audio", "music", "sfx", "sound", "narration"]);
 const AUDIO_SOURCE_EXT_RE = /^[^?#]*\.(?:aac|flac|m4a|mp3|ogg|opus|wav)(?:[?#]|$)/i;
 
-/** A clip's authored track (`data-track-index`, else legacy `data-track`), 0 included; `fallback` when none parses. */
+/**
+ * A clip's authored track (`data-track-index`, else legacy `data-track`), 0 included; `fallback` when none parses.
+ * @ensures implies(raw === null || raw === undefined, Object.is(result, fallback))
+ * @ensures implies(raw === "0", result === 0) && implies(raw === "3", result === 3)
+ */
 export function authoredTrack(raw: string | null | undefined, fallback: number): number {
   if (raw == null) return fallback;
   const parsed = Number.parseInt(raw, 10);
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-/** Whether the timeline draws a clip in its audio zone: by its tag, else by its source file's extension. */
+/**
+ * Whether the timeline draws a clip in its audio zone: by its tag, else by its source file's extension.
+ * @ensures implies(tag === "audio", result)
+ * @ensures implies(tag === "video" && (src === undefined || src === null || src === "" || src === "a.mp4"), !result)
+ */
 export function isAudioClip(tag: string, src?: string | null): boolean {
   if (AUDIO_TIMELINE_TAGS.has(tag.trim().toLowerCase())) return true;
   return Boolean(src && AUDIO_SOURCE_EXT_RE.test(src));

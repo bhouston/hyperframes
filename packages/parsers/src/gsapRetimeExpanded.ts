@@ -28,8 +28,16 @@ interface ExpandedTween {
   want: WantedTiming | null;
 }
 
+/**
+ * @ensures implies(value >= 0, result >= 0) && implies(value <= 0, result <= 0)
+ * @ensures implies(value === 0, result === 0)
+ */
 const round = (value: number) => Math.round(value * 1000) / 1000;
-/** Written times are whole milliseconds, so two that differ by less are the same one. */
+/**
+ * Written times are whole milliseconds, so two that differ by less are the same one.
+ * @ensures implies(a === b, result)
+ * @ensures implies(typeof a !== "number" && a !== b, !result)
+ */
 const same = (a: unknown, b: unknown, within = 0.0006) =>
   a === b || (typeof a === "number" && typeof b === "number" && Math.abs(a - b) < within);
 

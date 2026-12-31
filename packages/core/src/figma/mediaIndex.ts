@@ -15,6 +15,7 @@ import { manifestPath, mediaDir, ownMediaDir } from "./manifest";
 
 type IndexRow = Record<string, unknown>;
 
+/** @ensures result === (typeof value === "object" && value !== null) */
 function isRow(value: unknown): value is IndexRow {
   return typeof value === "object" && value !== null;
 }

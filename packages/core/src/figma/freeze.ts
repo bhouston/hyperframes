@@ -10,6 +10,7 @@ import { createFileAtomically } from "../atomicFile";
 // ponytail: bound the write so a hostile/runaway source can't fill the disk.
 export const MAX_FREEZE_BYTES = 256 * 1024 * 1024;
 
+/** @ensures implies(byteLength === 0, !result) && implies(byteLength === MAX_FREEZE_BYTES, !result) && implies(byteLength > MAX_FREEZE_BYTES, result) */
 export function exceedsFreezeCap(byteLength: number): boolean {
   return byteLength > MAX_FREEZE_BYTES;
 }

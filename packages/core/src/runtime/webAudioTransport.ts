@@ -33,6 +33,10 @@ import { AudioTooLong, assertDecodeFits, unreadFits } from "../audioDecode.js";
 
 const MASTER_FX_ATTRS: FxAttributes = { automation: null };
 
+/**
+ * @ensures 0 < result && result < Infinity
+ * @ensures implies(rate > 0 && rate < Infinity, result === rate)
+ */
 function normalizeRate(rate: number): number {
   if (!Number.isFinite(rate) || rate <= 0) return 1;
   return rate;

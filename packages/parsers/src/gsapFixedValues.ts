@@ -41,6 +41,10 @@ function pathOf(node: Node): Path | undefined {
   return { name: holder.name, keys: [...holder.keys, computed ? written : property.name] };
 }
 
+/**
+ * @ensures implies(result, inner.length > outer.length)
+ * @ensures implies(outer.length === 0, result === inner.length > 0)
+ */
 const isInside = (inner: Keys, outer: Keys) =>
   inner.length > outer.length &&
   outer.every((key, i) => key === null || inner[i] === null || key === inner[i]);

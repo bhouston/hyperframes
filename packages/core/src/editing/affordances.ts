@@ -76,6 +76,8 @@ export interface EditableElementFacts {
 /**
  * kebab-case px parser. Single source of truth — studio's domEditingDom
  * re-exports this so the two paths can't drift.
+ * @ensures result === null || Number.isFinite(result)
+ * @ensures implies(value === undefined || value === "" || value === "12" || value === "1em", result === null)
  */
 export function parsePx(value: string | undefined): number | null {
   if (!value) return null;

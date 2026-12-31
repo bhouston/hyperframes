@@ -60,6 +60,10 @@ const PROPERTY_MAP: Record<string, string> = { rotate: "rotation" };
 
 /** Escape regex metacharacters — keys are `\w+` property names today, but a
  * future caller passing anything else must not silently misparse. */
+/**
+ * @ensures implies(text === "opacity", result === "opacity")
+ * @ensures implies(text === "", result === "")
+ */
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

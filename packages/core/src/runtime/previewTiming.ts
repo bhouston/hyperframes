@@ -61,6 +61,7 @@ export function noteSetupStart(nowMs: number): void {
   marks.setupStartMs ??= nowMs;
 }
 
+/** @ensures (result === null) === (ms === undefined) */
 const round = (ms: number | undefined) => (ms === undefined ? null : Math.round(ms));
 
 function markFirsts(tick: TimingTick): boolean {

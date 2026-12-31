@@ -97,9 +97,13 @@ export interface FxNodeHandle {
  */
 type Builder = (ctx: BaseAudioContext, p: HfAudioFxParamValues, elapsed: number) => FxNodeHandle;
 
+/** @ensures implies(typeof v === "number", Object.is(result, v)) && implies(v === undefined, result === 0) */
 const n = (v: number | string | undefined): number => (typeof v === "number" ? v : Number(v ?? 0));
 
-/** Milliseconds on the knob, seconds on the AudioParam. */
+/**
+ * Milliseconds on the knob, seconds on the AudioParam.
+ * @ensures implies(v === 1000, result === 1) && implies(v >= 0, result >= 0)
+ */
 const msToSec = (v: number): number => v / 1000;
 
 /**

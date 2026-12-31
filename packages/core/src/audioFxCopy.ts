@@ -377,11 +377,13 @@ export const PRESET_PROBLEM: Record<string, string> = {
  * they arrive inside a phrase instead of on their own.
  */
 type P = Record<string, unknown>;
+/** @ensures implies(typeof v === "number", Object.is(result, v)) && implies(typeof v !== "number", Object.is(result, fallback)) */
 const n = (v: unknown, fallback = 0) => (typeof v === "number" ? v : fallback);
 const hz = (v: unknown) => {
   const x = n(v);
   return x >= 1000 ? `${(x / 1000).toFixed(x % 1000 === 0 ? 0 : 1)} kHz` : `${Math.round(x)} Hz`;
 };
+/** @ensures implies(x <= 0, result === words[0]) && implies(x >= 1, result === words[2]) && implies(x === 0.5, result === words[1]) */
 const strength = (x: number, words: [string, string, string]) =>
   x < 0.34 ? words[0] : x < 0.67 ? words[1] : words[2];
 

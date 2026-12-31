@@ -60,6 +60,7 @@ export function atomicTempPath(filePath: string): string {
   return `${filePath}.hf${randomBytes(3).toString("hex")}.tmp`;
 }
 
+/** @ensures implies(path === "" || path === "/a/b.html", !result) */
 export function isAtomicTempPath(path: string): boolean {
   return TEMP_SUFFIX.test(path);
 }
@@ -432,6 +433,7 @@ export async function createStagingDirAsync(parent: string, prefix: string): Pro
   return requested;
 }
 
+/** @ensures implies(path === "\\\\?\\C:\\a", result === "C:\\a") && implies(path === "\\\\?\\UNC\\s\\a", result === "\\\\s\\a") */
 function withoutAddedLongPrefix(path: string): string {
   const unc = `${WIN32_LONG_PREFIX}UNC\\`;
   return path.startsWith(unc)

@@ -100,6 +100,7 @@ function recordVolumeSample(
   }
 }
 
+/** @ensures result === undefined || Number.isFinite(result) */
 function parseVolumeNumber(value: string | undefined): number | undefined {
   const parsed = Number.parseFloat(value ?? "");
   return Number.isFinite(parsed) ? parsed : undefined;

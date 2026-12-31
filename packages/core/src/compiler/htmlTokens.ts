@@ -10,8 +10,17 @@ export function lowerAscii(text: string): string {
   );
 }
 
+/**
+ * @requires -1 <= at && at <= text.length
+ * @ensures implies(result, 0 <= at && at + token.length <= text.length)
+ * @ensures implies(token === "", result === (at >= 0))
+ */
 export function startsWithLower(text: string, token: string, at: int): boolean {
   if (at < 0 || at + token.length > text.length) return false;
+  /**
+   * @invariant 0 <= i && i <= token.length && 0 <= at && at + token.length <= text.length
+   * @decreases token.length - i
+   */
   for (let i: int = 0; i < token.length; i += 1) {
     const code = text.charCodeAt(at + i);
     if ((code >= 65 && code <= 90 ? code + 32 : code) !== token.charCodeAt(i)) return false;
@@ -19,7 +28,15 @@ export function startsWithLower(text: string, token: string, at: int): boolean {
   return true;
 }
 
+/**
+ * @requires 0 <= from && from <= text.length + 1 && token.length > 0
+ * @ensures result === -1 || (from <= result && result + token.length <= text.length)
+ */
 export function indexOfLower(text: string, token: string, from: int): int {
+  /**
+   * @invariant at === -1 || (from <= at && at < text.length)
+   * @decreases at === -1 ? 0 : text.length - at
+   */
   for (
     let at = text.indexOf(token.charAt(0), from);
     at !== -1;

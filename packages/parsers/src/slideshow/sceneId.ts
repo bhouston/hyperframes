@@ -5,6 +5,8 @@
  * scene, not the root timeline (`main`) or a non-scene overlay (captions, ambient
  * layers). Shared by the runtime scene-window computation and the slideshow lint
  * rule so the two can never drift.
+ * @ensures implies(compositionId === "" || compositionId === "main" || compositionId === "captions", !result)
+ * @ensures implies(compositionId === "intro", result)
  */
 export function isSceneLikeCompositionId(compositionId: string): boolean {
   const normalized = compositionId.trim().toLowerCase();

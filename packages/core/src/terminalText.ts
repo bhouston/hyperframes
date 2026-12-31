@@ -1,6 +1,14 @@
+/**
+ * @ensures implies(code === 9 || (32 <= code && code < 127) || code >= 160, !result)
+ * @ensures implies(code === 0 || code === 10 || code === 27 || code === 127 || code === 159, result)
+ */
 const isControlCode = (code: number) =>
   (code < 0x20 && code !== 0x09) || (code >= 0x7f && code <= 0x9f);
 
+/**
+ * @ensures implies(code < 8232 || code > 8297, !result)
+ * @ensures implies(code === 0x202e || code === 0x2028 || code === 0x2066, result)
+ */
 const reordersOrBreaksTextOnScreen = (code: number) =>
   (code >= 0x2028 && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
 

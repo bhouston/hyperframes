@@ -270,6 +270,10 @@ function forgetLiveSets(reset: Map<Element, unknown>): void {
   for (const el of reset.keys()) liveSets.get(el.ownerDocument)?.delete(el);
 }
 
+/**
+ * @ensures implies(text.includes("gsap.timeline") || text.includes("__timelines"), result)
+ * @ensures implies(text === "", !result)
+ */
 function isGsapScript(text: string): boolean {
   return (
     text.includes("gsap.timeline") ||
@@ -612,6 +616,7 @@ export type SoftReloadRerun = Omit<SoftReloadParams, "time" | "restore">;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Object.prototype.toString.call(value) === "[object Object]";
 
+/** @ensures result === (typeof value === "string" && value.length <= max) */
 const boundedString = (value: unknown, max: number): value is string =>
   typeof value === "string" && value.length <= max;
 

@@ -8,6 +8,10 @@ import { sourceFactsOf } from "./mediaSourceLookup";
 export const NATIVE_VIDEO_LOOK_FILTER_ID = "__hf_native_video_look";
 const VIDEO_LAYER_GAMMA = 1.961;
 
+/**
+ * @requires Number.isFinite(linear)
+ * @ensures implies(linear === 0, result === 0)
+ */
 const srgbEncode = (linear: number): number =>
   linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.pow(linear, 1 / 2.4) - 0.055;
 

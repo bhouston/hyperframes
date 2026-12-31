@@ -53,7 +53,12 @@ export function parseStageMeasureParams(params: unknown): StageMeasureParams | n
   return { maxItems };
 }
 
+/** @ensures text.startsWith(result) */
 const clampValue = (text: string) => text.slice(0, MAX_ELEMENT_VALUE);
+/**
+ * @ensures Number.isFinite(result)
+ * @ensures implies(Number.isFinite(value), result === value)
+ */
 const finite = (value: number) => (Number.isFinite(value) ? value : 0);
 
 function ownText(element: Element): { text: string; nodes: Node[] } {

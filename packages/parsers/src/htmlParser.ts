@@ -170,6 +170,12 @@ function parseResolutionFromHtml(doc: Document): CanvasResolution | null {
 const UHD_SQUARE_MIN = 2160;
 const UHD_RECT_MIN = 3840;
 
+/**
+ * @ensures implies(width === height, result === "square" || result === "square-4k")
+ * @ensures implies(width > height, result === "landscape" || result === "landscape-4k")
+ * @ensures implies(width < height, result === "portrait" || result === "portrait-4k")
+ * @ensures implies((width === 1920 && height === 1080), result === "landscape") && implies((width === 2160 && height === 3840), result === "portrait-4k")
+ */
 function resolveResolutionFromDimensions(width: number, height: number): CanvasResolution {
   const longSide = Math.max(width, height);
   if (width === height) {

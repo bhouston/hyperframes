@@ -43,10 +43,18 @@ export type MediaVisualStyleProperty = (typeof MEDIA_VISUAL_STYLE_PROPERTIES)[nu
 
 export const FRAME_BOUNDARY_EPSILON = 1e-3;
 
+/**
+ * @ensures 0 < result && result < Infinity
+ * @ensures implies(0 < fps && fps < Infinity, result === fps)
+ */
 export function safeFps(fps: number): number {
   return Number.isFinite(fps) && fps > 0 ? fps : 30;
 }
 
+/**
+ * @ensures 0 <= result && result < Infinity
+ * @ensures implies(0 <= timeSeconds && timeSeconds < Infinity, result === timeSeconds) && implies(!(timeSeconds > 0), result === 0)
+ */
 function safeTime(timeSeconds: number): number {
   return Number.isFinite(timeSeconds) && timeSeconds > 0 ? timeSeconds : 0;
 }
@@ -91,7 +99,10 @@ export function snapTimeToFrameBoundary(timeSeconds: number, fps: number): numbe
     : time;
 }
 
-/** The window export shows a clip in: both ends snapped like its seeks, so a hair off a frame counts as on it. */
+/**
+ * The window export shows a clip in: both ends snapped like its seeks, so a hair off a frame counts as on it.
+ * @ensures infiniteEndStays: implies(end === Infinity, result.end === Infinity)
+ */
 export function exportClipWindow(
   start: number,
   end: number,
@@ -105,6 +116,10 @@ export function exportClipWindow(
 
 const ZERO_LENGTH = /^0(?:\.0+)?[a-z%]*$/i;
 
+/**
+ * @ensures implies(target === source, result)
+ * @ensures implies(target === "0" && source === "0px", result) && implies(target === "1px" && source === "0px", !result)
+ */
 function sameStyleValue(target: string, source: string): boolean {
   // Computed "0" vs inline "0px" for a zero length must not re-set every redraw.
   return target === source || (ZERO_LENGTH.test(target) && ZERO_LENGTH.test(source));

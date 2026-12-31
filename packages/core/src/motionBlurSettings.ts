@@ -27,8 +27,17 @@ export interface MotionBlurSettings {
   tier: MotionBlurTier;
 }
 
+/**
+ * @requires lo <= hi && !Number.isNaN(x)
+ * @ensures lo <= result && result <= hi
+ * @ensures implies(lo <= x && x <= hi, result === x)
+ */
 const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
 
+/**
+ * @ensures result === null || Number.isFinite(result)
+ * @ensures implies(value === null || value === "" || value === "on", result === null) && implies(value === "180", result === 180)
+ */
 function number(value: string | null): number | null {
   if (value === null || value.trim() === "") return null;
   const parsed = Number(value);

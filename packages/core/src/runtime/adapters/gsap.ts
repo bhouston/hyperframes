@@ -242,6 +242,10 @@ function sharesAProperty(a: PropertyWrite, b: PropertyWrite): boolean {
   return !a.properties || !b.properties || [...a.properties].some((p) => b.properties!.has(p));
 }
 
+/**
+ * @ensures implies(a.order === undefined || b.order === undefined, !result)
+ * @ensures implies(a.order !== undefined && b.order !== undefined, result === (a.order < b.order))
+ */
 function writtenBefore(a: PropertyWrite, b: PropertyWrite): boolean {
   return a.order !== undefined && b.order !== undefined && a.order < b.order;
 }

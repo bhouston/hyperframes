@@ -40,6 +40,8 @@ export type KeyframeEditability = "direct" | "unroll" | "source";
  * - `direct` — literal tween, maps 1:1 to source; edit in place.
  * - `unroll` — helper/loop expansion; unroll to literal tweens, then edit.
  * - `source` — runtime-dynamic value; not statically editable, edit the code.
+ * @ensures implies(provenance === undefined, result === "direct")
+ * @ensures implies(provenance !== undefined, (result === "direct") === (provenance.kind === "literal") && (result === "source") === (provenance.kind === "runtime-dynamic"))
  */
 export function editabilityForProvenance(provenance?: GsapProvenance): KeyframeEditability {
   if (!provenance || provenance.kind === "literal") return "direct";
@@ -444,6 +446,8 @@ function serializeExtras(extras: Record<string, unknown>): string {
  * Filter animations to those targeting `#<elementId>` (id-only match). For the
  * studio panel's id-OR-selector matching, see `getAnimationsForElement` in
  * `useGsapTweenCache.ts` — distinct on purpose, hence the distinct name.
+ * @ensures result.length <= animations.length
+ * @ensures result.every((animation) => animation.targetSelector === "#" + elementId)
  */
 export function getAnimationsForElementId(
   animations: GsapAnimation[],
@@ -688,6 +692,7 @@ export function assertMotionPathNumbers(config: {
   }
 }
 
+/** @ensures result === null || (Object.is(result.x, props.x) && Object.is(result.y, props.y)) */
 function numericXY(props: Record<string, number | string>): { x: number; y: number } | null {
   const vx = props.x;
   const vy = props.y;

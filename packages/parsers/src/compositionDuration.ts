@@ -20,9 +20,15 @@ export interface ResolveCompositionDurationInput {
 
 export const TIMING_TOLERANCE_SECONDS = 0.05;
 
+/** @ensures result === (value !== null && 0 < value && value < Infinity) */
 const isPositiveFinite = (value: number | null): value is number =>
   value !== null && Number.isFinite(value) && value > 0;
 
+/**
+ * @ensures authoredWins: implies(input.authoredDurationSeconds !== null && input.authoredDurationSeconds > 0 && input.authoredDurationSeconds < Infinity, result.source === "authored" && result.seconds === input.authoredDurationSeconds)
+ * @ensures (result.source === "unresolved") === (result.seconds === null)
+ * @ensures implies(input.clipEndsSeconds.length === 0, result.pendingClips === 0)
+ */
 export function resolveCompositionDuration(
   input: ResolveCompositionDurationInput,
 ): CompositionDurationResult {

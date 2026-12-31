@@ -32,6 +32,7 @@ function readAscii(bytes: Uint8Array, start: number, length: number): string {
   return out;
 }
 
+/** @ensures 0 <= result && result <= 4294967295 && Number.isInteger(result) */
 function readU32BE(bytes: Uint8Array, offset: number): number {
   return (
     (((bytes[offset] ?? 0) << 24) |
@@ -42,6 +43,7 @@ function readU32BE(bytes: Uint8Array, offset: number): number {
   );
 }
 
+/** @ensures 0 <= result && result <= 4294967295 && Number.isInteger(result) */
 function readU32LE(bytes: Uint8Array, offset: number): number {
   return (
     ((bytes[offset] ?? 0) |
@@ -131,6 +133,11 @@ function stepWebpChunk(
   return true;
 }
 
+/**
+ * @ensures result === null || result === 1 || result === 2
+ * @ensures implies(state.hasAnimFlag, result !== null)
+ * @ensures implies(!state.hasAnimFlag && !state.seenSimpleStill && state.anmfCount === 0, result === null)
+ */
 function finishWebpScan(state: WebpScanState): number | null {
   if (state.hasAnimFlag) return state.anmfCount === 1 ? 1 : 2;
   return state.seenSimpleStill || state.anmfCount === 1 ? 1 : null;
@@ -159,6 +166,10 @@ export function decodedFrameCountFromBytes(bytes: Uint8Array): number | null {
   return null;
 }
 
+/**
+ * @ensures implies(count === 1, result === "still") && implies(count === null || count === 0, result === "unknown")
+ * @ensures implies(count !== null && count > 1, result === "animated")
+ */
 function classifyFrameCount(count: number | null): "still" | "animated" | "unknown" {
   if (count === 1) return "still";
   if (count !== null && count > 1) return "animated";

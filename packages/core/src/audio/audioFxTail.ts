@@ -66,6 +66,11 @@ export function delayTailSeconds(time: number, feedback: number): number {
 
 // Exactly the generated impulse's length — see synthesizeReverbImpulse, which
 // is the same expression. A convolution is as long as its impulse.
+/**
+ * @requires !Number.isNaN(size)
+ * @ensures 0.6 <= result && result <= 3.2
+ * @ensures implies(size <= 0, result === 0.6)
+ */
 export function reverbRoomSeconds(size: number): number {
   return 0.6 + Math.max(0, Math.min(1, size)) * 2.6;
 }

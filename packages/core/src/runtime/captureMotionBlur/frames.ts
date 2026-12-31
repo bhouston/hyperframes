@@ -175,6 +175,11 @@ export interface FrameRequest {
   frameH: number;
 }
 
+/**
+ * @requires fps > 0 && fps <= 1000 && 0 <= shutterDeg && shutterDeg <= 720
+ * @ensures result.shutterSeconds >= 0
+ * @ensures implies(phaseDeg === null, result.phaseSeconds <= 0)
+ */
 export function shutterTimes(
   shutterDeg: number,
   phaseDeg: number | null,

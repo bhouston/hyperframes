@@ -17,10 +17,15 @@ import {
 } from "linkedom";
 
 // Parse decodes <title> text but keeps <textarea> text as written: each escapes only what keeps bytes intact.
+/**
+ * @ensures implies(text === "", result === "")
+ * @ensures result.length >= text.length
+ */
 const escapeDecodedTitleText = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const neutraliseTextareaEndTag = (text: string) => text.replace(/<(\/textarea)/gi, "&lt;$1");
 
+/** @ensures result === text */
 const asRead = (text: string) => text;
 
 const writeEmptyElement = HTMLElement.prototype.toString;
@@ -41,6 +46,10 @@ const aroundCdata = (
     .map((part, i) => (i % 2 ? section(part) : outside(part)))
     .join("");
 
+/**
+ * @ensures implies(marked.length <= 12, result === "")
+ * @ensures implies(marked.length > 12, result.length === marked.length - 12)
+ */
 const unmarked = (marked: string): string => marked.slice(9, -3);
 const withoutMarks = (text: string) => aroundCdata(text, asRead, unmarked);
 

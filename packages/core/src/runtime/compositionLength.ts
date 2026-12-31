@@ -24,6 +24,10 @@ type StartResolver = Pick<
   "resolveStartForElement" | "resolveDurationForElement"
 >;
 
+/**
+ * @ensures result === null || Object.is(result, seconds)
+ * @ensures implies(seconds === null || seconds === 0, result === null)
+ */
 const aboveOneFrame = (seconds: number | null): number | null =>
   seconds !== null && seconds > MIN_VALID_TIMELINE_DURATION_SECONDS ? seconds : null;
 
@@ -225,6 +229,10 @@ export function readStaticComposition(doc: Document): StaticComposition | null {
   return { durationSeconds, compositionSize: readCompositionSizeFromDocument(doc) };
 }
 
+/**
+ * @ensures result === null || (0 < result && Number.isInteger(result) && result === value)
+ * @ensures implies(typeof value !== "number" || value === 0 || value === 0.5, result === null)
+ */
 const boundedDimension = (value: unknown): number | null =>
   typeof value === "number" && Number.isInteger(value) && value > 0 && value <= MAX_STATIC_DIMENSION
     ? value

@@ -46,6 +46,10 @@ interface LiveTimeline {
   totalTime: (time: number, suppressEvents: boolean) => unknown;
 }
 
+/**
+ * @ensures implies(Number.isFinite(a) && a === b, result)
+ * @ensures implies(a > b && a - b >= 1e-6, !result) && implies(b > a && a - b <= -1e-6, !result)
+ */
 const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 const targetsMatch = (tween: LiveTween, selector: string) => {
@@ -75,7 +79,11 @@ function pairedLiveTweens(timeline: LiveTimeline, plan: RetimePlan): LiveTween[]
   return paired ? children : null;
 }
 
-/** The writer rounds every time it writes to 3 decimals. */
+/**
+ * The writer rounds every time it writes to 3 decimals.
+ * @ensures implies(Number.isFinite(a) && a === b, result)
+ * @ensures implies(a > b && a - b > 2e-3, !result)
+ */
 const near = (a: number, b: number) => Math.abs(a - b) <= 2e-3;
 
 /** One stretch for every tween (start = shift + stretch × old start, length = stretch × old length), in old order. */
@@ -99,7 +107,10 @@ function sharesOneStretch(tweens: TweenTiming[]): boolean {
   return stretch > 0 && fits;
 }
 
-/** Tweens on one element still start in the order they did, an equal start in script order. */
+/**
+ * Tweens on one element still start in the order they did, an equal start in script order.
+ * @ensures implies(tweens.length <= 1, result)
+ */
 const keepsOrder = (tweens: TweenTiming[]) =>
   tweens.every(
     (t, k) => k === 0 || (tweens[k - 1]!.start - t.start || tweens[k - 1]!.source - t.source) < 0,
@@ -204,11 +215,17 @@ const TIMING_FIELDS = "duration,moved,selector,source,start,wasDuration,wasStart
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Object.prototype.toString.call(value) === "[object Object]";
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
+/**
+ * @ensures implies(result, typeof selector === "string" && selector !== "")
+ * @ensures implies(selector === "#a", result)
+ */
 const okSelector = (selector: unknown): boolean =>
   typeof selector === "string" && selector.length > 0 && selector.length <= MAX_SELECTOR;
+/** @ensures result === (typeof source === "number" && Number.isInteger(source) && source >= 0) */
 const okSource = (source: unknown): boolean => Number.isInteger(source) && (source as number) >= 0;
 
 function okTimes({ start, duration, wasStart, wasDuration }: Record<string, unknown>): boolean {

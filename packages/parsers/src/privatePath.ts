@@ -27,8 +27,18 @@ export function projectPathSegments(relPath: string): string[] {
     .map((segment) => withoutTrailingDotsOrSpaces(segment.split(":", 1)[0] ?? ""));
 }
 
+/**
+ * @ensures segment.startsWith(result)
+ * @ensures !result.endsWith(".") && !result.endsWith(" ")
+ * @ensures implies(!segment.endsWith(".") && !segment.endsWith(" "), result === segment)
+ */
 function withoutTrailingDotsOrSpaces(segment: string): string {
   let end: int = segment.length;
+  /**
+   * @invariant 0 <= end && end <= segment.length
+   * @invariant implies(!segment.endsWith(".") && !segment.endsWith(" "), end === segment.length)
+   * @decreases end
+   */
   while (end > 0 && (segment[end - 1] === "." || segment[end - 1] === " ")) end--;
   return segment.slice(0, end);
 }

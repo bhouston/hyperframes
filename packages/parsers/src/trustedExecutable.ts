@@ -94,6 +94,11 @@ function expandHome(dir: string): string {
   return join(homedir(), dir.slice(1));
 }
 
+/**
+ * @ensures implies(!dir.startsWith('"') || !dir.endsWith('"'), result === dir)
+ * @ensures implies(dir === '"C:\\a"', result === "C:\\a") && implies(dir === '"', result === dir)
+ * @ensures dir.includes(result)
+ */
 function unquoted(dir: string): string {
   return dir.length > 1 && dir.startsWith('"') && dir.endsWith('"') ? dir.slice(1, -1) : dir;
 }
@@ -107,6 +112,7 @@ export function pathEntries(
   return pathValue.split(delimiter).map(expandHome);
 }
 
+/** @ensures implies(dir === "", result === "") */
 function windowsFolderKey(dir: string): string {
   return dir.replaceAll("/", "\\").replace(/\\+$/, "").toLowerCase();
 }

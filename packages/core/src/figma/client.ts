@@ -168,15 +168,18 @@ async function readFigmaErrorMessage(res: Response): Promise<string | null> {
   return text.trim() === "" ? null : text.trim();
 }
 
+/** @ensures result !== "" && result === ref.nodeId */
 function requireNodeId(ref: FigmaRef): string {
   if (!ref.nodeId) throw new Error(`figma ref ${ref.fileKey} has no nodeId`);
   return ref.nodeId;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+/** @ensures implies(typeof value === "string", result === value) && implies(typeof value !== "string", result === undefined) */
 function optionalString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }

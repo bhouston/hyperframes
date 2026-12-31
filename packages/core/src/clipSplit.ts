@@ -85,6 +85,10 @@ export interface SplitDone {
 }
 
 const TIMED_MEDIA = "video[data-start], audio[data-start]";
+/**
+ * @ensures implies(seconds >= 0, result >= 0) && implies(seconds <= 0, result <= 0)
+ * @ensures implies(seconds === 0 || seconds === 1 || seconds === 0.5, result === seconds)
+ */
 const roundMs = (seconds: number) => Math.round(seconds * 1000) / 1000;
 
 function windowOf(el: Element): { start: number; duration: number } {
@@ -92,6 +96,10 @@ function windowOf(el: Element): { start: number; duration: number } {
   return { start: timing.start ?? 0, duration: timing.duration ?? 0 };
 }
 
+/**
+ * @ensures implies(media.duration <= 0, !result) && implies(media.duration > 0 && row === undefined, result)
+ * @ensures implies(media.duration > 0 && media.duration < Infinity && Number.isFinite(media.start) && row !== undefined && row.start === media.start && row.duration === media.duration, result)
+ */
 function isWindowOf(media: { start: number; duration: number }, row?: SplitRange): boolean {
   if (media.duration <= 0) return false;
   const near = (a: number, b: number) => Math.abs(a - b) < 0.001;

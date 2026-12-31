@@ -176,10 +176,12 @@ export interface ColorGradingContractIssue {
   hint?: string;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** @ensures implies(typeof value !== "string", !result) */
 export function isColorGradingVariableRef(value: unknown): value is string {
   return typeof value === "string" && VARIABLE_REF.test(value.trim());
 }
@@ -221,6 +223,12 @@ function validateObject(
   return value;
 }
 
+/**
+ * @requires limit.min <= limit.max
+ * @ensures implies(result, typeof value === "number" && Number.isFinite(value) && limit.min <= value && value <= limit.max)
+ * @ensures implies(!inclusiveMax && typeof value === "number" && value === limit.max, !result)
+ * @ensures implies(typeof value === "number" && limit.min <= value && value < limit.max && Number.isFinite(value), result)
+ */
 function isNumberInRange(value: unknown, limit: NumericLimit, inclusiveMax: boolean): boolean {
   if (typeof value !== "number" || !Number.isFinite(value) || value < limit.min) return false;
   return inclusiveMax ? value <= limit.max : value < limit.max;

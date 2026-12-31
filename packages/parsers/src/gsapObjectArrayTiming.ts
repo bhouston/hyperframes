@@ -5,6 +5,10 @@ export interface ObjectArrayKeyframeTiming {
   totalDuration: number;
 }
 
+/**
+ * @ensures implies(percentage >= 0, result >= 0)
+ * @ensures implies(percentage === 0 || percentage === 50 || percentage === 100, result === percentage)
+ */
 const roundPercentage = (percentage: number): number => Math.round(percentage * 10) / 10;
 const OBJECT_ARRAY_PERCENTAGE_TOLERANCE = 2;
 

@@ -20,4 +20,5 @@ const MARK_FOUND_IN_ANY_QUOTING_WITH_EXACT_VALUE = STUDIO_REAPPLIED_MARKS.map(({
 export const htmlHasStudioReappliedMark = (html: string) =>
   MARK_FOUND_IN_ANY_QUOTING_WITH_EXACT_VALUE.some((has) => has(html));
 
+/** @ensures result === name.startsWith("data-hf-studio-motion") */
 export const isStudioMotionMark = (name: string) => name.startsWith("data-hf-studio-motion");

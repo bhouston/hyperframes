@@ -31,6 +31,8 @@ export const SVG_AUTHORED_ID_ATTR = "data-hf-authored-id";
  * `url(#id)` funcref — SVG's `<use>`, `<a>`, `<pattern>`, `<textPath>`,
  * `<feImage>`, `<mpath>`, and so on. Matching by suffix also covers
  * namespaced `xlink:href`, however a given DOM implementation exposes it.
+ * @ensures implies(name === "href" || name === "xlink:href", result)
+ * @ensures implies(name === "src" || name === "data-href", !result)
  */
 function isHrefAttrName(name: string): boolean {
   return name === "href" || name.endsWith(":href");

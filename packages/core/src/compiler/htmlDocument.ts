@@ -107,8 +107,16 @@ export function stripEmbeddedRuntimeScripts(html: string): string {
   return output;
 }
 
+/**
+ * @requires 0 <= from && from <= html.length
+ * @ensures result === -1 || (from <= result && result + 7 <= html.length)
+ */
 function findScriptStart(html: string, from: int): int {
   let index = indexOfLower(html, "<script", from);
+  /**
+   * @invariant index === -1 || (from <= index && index + 7 <= html.length)
+   * @decreases index === -1 ? 0 : html.length - index
+   */
   while (index !== -1) {
     const next = html.charAt(index + "<script".length);
     if (isTagBoundary(next)) return index;
@@ -119,9 +127,17 @@ function findScriptStart(html: string, from: int): int {
 
 type TagState = "tagName" | "between" | "name" | "equals" | "value";
 
+/**
+ * @requires 0 <= from && from <= html.length
+ * @ensures pointsAtTheBracket: result === -1 || (from <= result && result < html.length && html.charAt(result) === ">")
+ */
 function findTagEnd(html: string, from: int): int {
   let quote: string | undefined;
   let state: TagState = "tagName";
+  /**
+   * @invariant from <= index && index <= html.length && (state === "tagName" || state === "between" || state === "name" || state === "equals" || state === "value")
+   * @decreases html.length - index
+   */
   for (let index: int = from; index < html.length; index += 1) {
     const char = html.charAt(index);
     if (quote) {
@@ -139,6 +155,11 @@ function findTagEnd(html: string, from: int): int {
   return -1;
 }
 
+/**
+ * @ensures implies(char === "=" && state === "name", result === "equals")
+ * @ensures implies(char === "a", result === (state === "equals" ? "value" : state === "between" ? "name" : state))
+ * @ensures implies(char === " ", result === (state === "tagName" || state === "value" ? "between" : state))
+ */
 function nextTagState(state: TagState, char: string, first: boolean): TagState {
   if (isHtmlWhitespace(char)) return stateAfterWhitespace(state);
   if (char === "/" && !first) return stateAfterSlash(state);
@@ -147,10 +168,15 @@ function nextTagState(state: TagState, char: string, first: boolean): TagState {
   return state === "between" ? "name" : state;
 }
 
+/** @ensures result === (state === "tagName" || state === "value" ? "between" : state) */
 function stateAfterWhitespace(state: TagState): TagState {
   return state === "tagName" || state === "value" ? "between" : state;
 }
 
+/**
+ * @ensures (result === "value") === (state === "equals" || state === "value")
+ * @ensures result === "value" || result === "between"
+ */
 function stateAfterSlash(state: TagState): TagState {
   return state === "equals" || state === "value" ? "value" : "between";
 }
@@ -165,8 +191,16 @@ function findScriptCloseTagEnd(html: string, from: number): number {
   return -1;
 }
 
+/**
+ * @requires 0 <= from && from <= html.length
+ * @ensures justPastTheBracket: result === -1 || (from < result && result <= html.length && html.charAt(result - 1) === ">")
+ */
 function findScriptCloseTagBoundary(html: string, from: int): int {
   let cursor: int = from;
+  /**
+   * @invariant from <= cursor && cursor <= html.length
+   * @decreases html.length - cursor
+   */
   while (cursor < html.length && isHtmlWhitespace(html[cursor] ?? "")) {
     cursor += 1;
   }
@@ -198,10 +232,18 @@ function getScriptSource(block: string): string {
   return block.slice(startTagEnd + 1, end);
 }
 
+/**
+ * @ensures implies(char === "" || char === ">" || char === "/" || char === " " || char === "\t", result)
+ * @ensures implies(char === "a" || char === "<" || char === "-", !result)
+ */
 function isTagBoundary(char: string): boolean {
   return char === "" || char === ">" || char === "/" || isHtmlWhitespace(char);
 }
 
+/**
+ * @ensures implies(result, char.length === 1 && char.charCodeAt(0) <= 32)
+ * @ensures implies(char === " " || char === "\n" || char === "\t" || char === "\r" || char === "\f", result)
+ */
 function isHtmlWhitespace(char: string): boolean {
   return char === " " || char === "\n" || char === "\t" || char === "\r" || char === "\f";
 }
@@ -513,6 +555,10 @@ export function injectScriptsIntoHtml(
   return html;
 }
 
+/**
+ * @ensures result.endsWith("\"></script>")
+ * @ensures result.includes(runtimeUrl)
+ */
 export const previewRuntimeTag = (runtimeUrl: string) =>
   `<script ${RUNTIME_BOOTSTRAP_ATTR}="1" src="${runtimeUrl}"></script>`;
 
