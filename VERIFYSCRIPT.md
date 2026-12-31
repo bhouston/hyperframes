@@ -7,7 +7,7 @@ bun install --frozen-lockfile
 bun run verify
 ```
 
-The check verifies 429 functions and ends with no diagnostics. It takes about six minutes and 2 GB of memory.
+The check verifies 480 functions and ends with no diagnostics. It takes about six minutes and 2 GB of memory.
 
 The contracts cover two folders: `packages/parsers/src` and `packages/core/src`. They describe times and lengths of clips, the scanners for HTML, CSS and scripts, settings of audio and colors, and the checks of messages between the studio and the preview. The other folders of the project have no contracts.
 
