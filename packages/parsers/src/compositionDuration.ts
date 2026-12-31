@@ -30,7 +30,8 @@ export function resolveCompositionDuration(
   if (isPositiveFinite(input.authoredDurationSeconds)) {
     return { seconds: input.authoredDurationSeconds, source: "authored", pendingClips };
   }
-  const known = input.clipEndsSeconds.filter(isPositiveFinite);
+  const known: number[] = [];
+  for (const end of input.clipEndsSeconds) if (isPositiveFinite(end)) known.push(end);
   if (known.length > 0) {
     return { seconds: Math.max(...known), source: "derived", pendingClips };
   }

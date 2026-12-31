@@ -83,9 +83,9 @@ function buildLayer(defs: Element, id: string, el: Mover, copies: number): Layer
   }
   const soften = node(filter, "feGaussianBlur", { in: level[0] ?? "", stdDeviation: "0" });
   const kept = el.style.filter;
-  el.style.filter = "";
+  el.style.setProperty("filter", "");
   const css = getComputedStyle(el).filter;
-  el.style.filter = kept;
+  el.style.setProperty("filter", kept);
   return { filter, offsets, soften, url: `url(#${id})`, css: css && css !== "none" ? css : "" };
 }
 
@@ -192,7 +192,7 @@ export function createFilterTier(
 
   function drop(el: Mover): void {
     const rest = strip(el);
-    if (rest) el.style.filter = rest;
+    if (rest) el.style.setProperty("filter", rest);
     else el.style.removeProperty("filter");
     styled.delete(el);
   }
@@ -225,7 +225,7 @@ export function createFilterTier(
     const layer = layerOf(el, plan.offsets.length);
     aim(layer, plan);
     const base = strip(el) || layer.css;
-    el.style.filter = base ? `${base} ${layer.url}` : layer.url;
+    el.style.setProperty("filter", base ? `${base} ${layer.url}` : layer.url);
     styled.add(el);
   }
 

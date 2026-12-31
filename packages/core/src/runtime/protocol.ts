@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 import { durationToFrameCount } from "../fps.js";
 
 export const RUNTIME_PROTOCOL_VERSION = 1 as const;
@@ -36,9 +37,9 @@ export type RuntimeProtocolInspection =
       receivedVersion: unknown;
     };
 
-function greatestCommonDivisor(a: number, b: number): number {
-  let left = Math.abs(a);
-  let right = Math.abs(b);
+function greatestCommonDivisor(a: int, b: int): int {
+  let left: int = Math.abs(a);
+  let right: int = Math.abs(b);
   while (right !== 0) {
     const remainder = left % right;
     left = right;

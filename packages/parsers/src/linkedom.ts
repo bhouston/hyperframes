@@ -41,7 +41,7 @@ const aroundCdata = (
     .map((part, i) => (i % 2 ? section(part) : outside(part)))
     .join("");
 
-const unmarked = (marked: string) => marked.slice(9, -3);
+const unmarked = (marked: string): string => marked.slice(9, -3);
 const withoutMarks = (text: string) => aroundCdata(text, asRead, unmarked);
 
 // Written so that linkedom, which decodes neither, and a browser read the same text back, "</style>" in a section too.

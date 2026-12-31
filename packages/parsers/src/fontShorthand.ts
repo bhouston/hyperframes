@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 const FONT_SIZE_KEYWORD =
   /^(?:xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i;
 const FONT_SIZE_VALUE =
@@ -44,17 +45,18 @@ function tokens(value: string): Token[] {
 const isSize = (text: string) => FONT_SIZE_KEYWORD.test(text) || FONT_SIZE_VALUE.test(text);
 
 /** Index of the first family token after the size at `at`, skipping a `/ line-height` in any spacing. */
-function familyStart(list: Token[], at: number): number {
+function familyStart(list: Token[], at: int): int {
   const size = list[at]!;
   const slash = size.masked.indexOf("/");
   if (slash >= 0) return slash === size.masked.length - 1 ? at + 2 : at + 1;
-  const next = list[at + 1]?.masked;
+  if (at + 1 >= list.length) return at + 1;
+  const next = list[at + 1]!.masked;
   if (next === "/") return at + 3;
-  return next?.startsWith("/") ? at + 2 : at + 1;
+  return next.startsWith("/") ? at + 2 : at + 1;
 }
 
-const carriesLineHeight = (list: Token[], at: number) =>
-  list[at]!.masked.includes("/") || (list[at + 1]?.masked.startsWith("/") ?? false);
+const carriesLineHeight = (list: Token[], at: int): boolean =>
+  list[at]!.masked.includes("/") || (at + 1 < list.length && list[at + 1]!.masked.startsWith("/"));
 
 interface FontShorthandFamilies {
   families: string;
@@ -65,7 +67,7 @@ interface FontShorthandFamilies {
 const headOf = ({ text, masked }: Token) =>
   masked.includes("/") ? text.slice(0, masked.indexOf("/")) : text;
 
-function findSize(list: Token[]): { at: number; unsure: boolean } {
+function findSize(list: Token[]): { at: int; unsure: boolean } {
   let unsure = false;
   for (let i = 0; i < list.length; i++) {
     const head = headOf(list[i]!);
@@ -76,8 +78,8 @@ function findSize(list: Token[]): { at: number; unsure: boolean } {
   return { at: -1, unsure };
 }
 
-function lastLeadingVar(list: Token[]): number {
-  let last = -1;
+function lastLeadingVar(list: Token[]): int {
+  let last: int = -1;
   for (let i = 0; i < list.length - 1; i++) if (CUSTOM_PROPERTY.test(list[i]!.text)) last = i;
   return last;
 }

@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /**
  * Stable hf- element id minting (R1). Node-safe (linkedom only, not browser DOM).
  *
@@ -143,10 +144,10 @@ function isTagNameTerminator(code: number): boolean {
   return isAsciiRegexSpace(code) || code === 47 || code === 62;
 }
 
-function scanTagNameEnd(html: string, lt: number): number {
+function scanTagNameEnd(html: string, lt: int): int {
   const limit = Math.min(html.length, lt + 128);
   if (lt + 1 >= limit || !isAsciiLetter(html.charCodeAt(lt + 1))) return -1;
-  let end = lt + 2;
+  let end: int = lt + 2;
   while (end < limit && !isTagNameTerminator(html.charCodeAt(end))) end++;
   return end;
 }
@@ -184,13 +185,13 @@ function rawTextEnd(html: string, tag: string, from: number): number {
   return endTag.exec(html)?.index ?? -1;
 }
 
-function nextTagAfter(html: string, lt: number): number {
+function nextTagAfter(html: string, lt: int): int {
   const comment = html.startsWith("<!--", lt);
   const end = comment ? html.indexOf("-->", lt + 4) : html.indexOf(">", lt);
   return end < 0 ? -1 : html.indexOf("<", end + 1);
 }
 
-function closingBracket(html: string, from: number): number {
+function closingBracket(html: string, from: int): int {
   let quote = "";
   for (let i = from; i < html.length; i++) {
     const c = html[i];

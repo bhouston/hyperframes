@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 import { acceleratedCanvasTrackerSource } from "../pageMotionBlur.js";
 import { PREVIEW_DOCUMENT_HANDOFF, PREVIEW_FOR_ANOTHER_SITE_META } from "../studioPreviewMark.js";
 import { findSceneTemplate, templateContent } from "@hyperframes/parsers/sub-composition-validity";
@@ -106,10 +107,10 @@ export function stripEmbeddedRuntimeScripts(html: string): string {
   return output;
 }
 
-function findScriptStart(html: string, from: number): number {
+function findScriptStart(html: string, from: int): int {
   let index = indexOfLower(html, "<script", from);
   while (index !== -1) {
-    const next = html[index + "<script".length] ?? "";
+    const next = html.charAt(index + "<script".length);
     if (isTagBoundary(next)) return index;
     index = indexOfLower(html, "<script", index + 1);
   }
@@ -118,10 +119,10 @@ function findScriptStart(html: string, from: number): number {
 
 type TagState = "tagName" | "between" | "name" | "equals" | "value";
 
-function findTagEnd(html: string, from: number): number {
+function findTagEnd(html: string, from: int): int {
   let quote: string | undefined;
   let state: TagState = "tagName";
-  for (let index = from; index < html.length; index += 1) {
+  for (let index: int = from; index < html.length; index += 1) {
     const char = html.charAt(index);
     if (quote) {
       quote = char === quote ? undefined : quote;
@@ -164,12 +165,12 @@ function findScriptCloseTagEnd(html: string, from: number): number {
   return -1;
 }
 
-function findScriptCloseTagBoundary(html: string, from: number): number {
-  let cursor = from;
+function findScriptCloseTagBoundary(html: string, from: int): int {
+  let cursor: int = from;
   while (cursor < html.length && isHtmlWhitespace(html[cursor] ?? "")) {
     cursor += 1;
   }
-  return html[cursor] === ">" ? cursor + 1 : -1;
+  return html.charAt(cursor) === ">" ? cursor + 1 : -1;
 }
 
 function shouldStripRuntimeScriptBlock(block: string, startTag: string): boolean {

@@ -113,7 +113,8 @@ export function addAudioEq(
 /** Every EQ in a chain, in the order their first band appears. */
 export function audioEqIds(chain: HfAudioFxChain): string[] {
   const seen: string[] = [];
-  for (const node of chain.nodes) {
+  for (let i = 0; i < chain.nodes.length; i++) {
+    const node = chain.nodes[i]!;
     if (node.fromEq && !seen.includes(node.fromEq)) seen.push(node.fromEq);
   }
   return seen;

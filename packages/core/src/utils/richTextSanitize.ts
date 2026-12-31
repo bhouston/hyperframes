@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /**
  * What inline formatting a composition file is allowed to receive.
  *
@@ -208,7 +209,7 @@ const hfIdOf = (child: ChildNode) =>
   isElementNode(child) ? child.getAttribute("data-hf-id") : null;
 
 function hashOf(text: string): number {
-  let hash = 0;
+  let hash: int = 0;
   for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) >>> 0;
   return hash;
 }

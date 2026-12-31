@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /**
  * Shared low-level scanner: walk a CSS selector and replace whole-token
  * `#id` occurrences that sit outside quotes and attribute-selector brackets.
@@ -42,9 +43,9 @@ function sanitizeCodePoint(codePoint: number): number {
 }
 
 /** A hex escape swallows ONE following whitespace; `\r\n` counts as one. */
-function skipEscapeWhitespace(text: string, index: number): number {
-  if (text[index] === "\r" && text[index + 1] === "\n") return index + 2;
-  return isCssWhitespace(text[index]) ? index + 1 : index;
+function skipEscapeWhitespace(text: string, index: int): int {
+  if (text.charAt(index) === "\r" && text.charAt(index + 1) === "\n") return index + 2;
+  return isCssWhitespace(text.charAt(index)) ? index + 1 : index;
 }
 
 /**
@@ -74,8 +75,8 @@ function startsCssIdentifier(text: string, start: number): boolean {
   return isStart(text[start]) || escape(start);
 }
 
-function skipCssComments(text: string, start: number): number {
-  let index = start;
+function skipCssComments(text: string, start: int): int {
+  let index: int = start;
   while (text.startsWith("/*", index)) {
     const end = text.indexOf("*/", index + 2);
     index = end < 0 ? text.length : end + 2;
@@ -83,9 +84,9 @@ function skipCssComments(text: string, start: number): number {
   return index;
 }
 
-function skipCssTrivia(text: string, start: number): number {
-  let index = skipCssComments(text, start);
-  while (isCssWhitespace(text[index])) index = skipCssComments(text, index + 1);
+function skipCssTrivia(text: string, start: int): int {
+  let index: int = skipCssComments(text, start);
+  while (isCssWhitespace(text.charAt(index))) index = skipCssComments(text, index + 1);
   return index;
 }
 
@@ -137,7 +138,7 @@ function isPlainNameCodeUnit(codeUnit: number): boolean {
 
 /** Code units `CSS.escape` writes as a hex escape: control characters, and a
  *  digit in a position where it would otherwise start a number. */
-function needsHexEscape(value: string, index: number): boolean {
+function needsHexEscape(value: string, index: int): boolean {
   const codeUnit = value.charCodeAt(index);
   if ((codeUnit >= 0x01 && codeUnit <= 0x1f) || codeUnit === 0x7f) return true;
   if (!isDigitCodeUnit(codeUnit)) return false;
@@ -373,8 +374,8 @@ function attributeNamespace(wildcard: boolean, prefix: string | undefined): Attr
   return prefix === undefined ? { kind: "none" } : { kind: "named", prefix };
 }
 
-function isNamespaceSeparator(text: string, offset: number): boolean {
-  return text[offset] === "|" && text[offset + 1] !== "=";
+function isNamespaceSeparator(text: string, offset: int): boolean {
+  return text.charAt(offset) === "|" && text.charAt(offset + 1) !== "=";
 }
 
 function readQualifiedAttributeName(text: string, start: number) {

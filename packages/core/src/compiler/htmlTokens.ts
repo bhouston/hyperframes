@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /** Case-insensitive HTML token scans, with no DOM: the player inlines scripts with these too. */
 
 export const RUNTIME_BOOTSTRAP_ATTR = "data-hyperframes-preview-runtime";
@@ -9,16 +10,16 @@ export function lowerAscii(text: string): string {
   );
 }
 
-export function startsWithLower(text: string, token: string, at: number): boolean {
+export function startsWithLower(text: string, token: string, at: int): boolean {
   if (at < 0 || at + token.length > text.length) return false;
-  for (let i = 0; i < token.length; i += 1) {
+  for (let i: int = 0; i < token.length; i += 1) {
     const code = text.charCodeAt(at + i);
     if ((code >= 65 && code <= 90 ? code + 32 : code) !== token.charCodeAt(i)) return false;
   }
   return true;
 }
 
-export function indexOfLower(text: string, token: string, from: number): number {
+export function indexOfLower(text: string, token: string, from: int): int {
   for (
     let at = text.indexOf(token.charAt(0), from);
     at !== -1;

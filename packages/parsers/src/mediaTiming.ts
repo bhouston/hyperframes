@@ -25,7 +25,7 @@ export function resolveAbsoluteMediaStartSeconds(input: {
 export function resolveMediaStartSeconds(
   input: MediaStartInput & { ordinaryStart: () => number },
 ): number {
-  if (!hasLiteralNestedStart(input)) return input.ordinaryStart();
+  if (input.authoredStart === null || !hasLiteralNestedStart(input)) return input.ordinaryStart();
   return resolveAbsoluteMediaStartSeconds({
     authoredStart: input.authoredStart,
     hostStart: input.hostStart,
@@ -45,10 +45,8 @@ export interface MediaStartInput {
   basis?: string | null;
 }
 
-function hasLiteralNestedStart(
-  input: MediaStartInput,
-): input is MediaStartInput & { authoredStart: number } {
-  return !input.hasAutoStart && input.authoredStart != null && input.hostStart !== 0;
+function hasLiteralNestedStart(input: MediaStartInput): boolean {
+  return !input.hasAutoStart && input.authoredStart !== null && input.hostStart !== 0;
 }
 
 /** A composition host's in-point; only a host with one shifts or cuts what it holds. */

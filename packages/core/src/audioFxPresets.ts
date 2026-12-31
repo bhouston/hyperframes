@@ -475,7 +475,8 @@ export function applyAudioFxPreset(
 /** Every preset whose nodes are still present, for the rack's group braces. */
 export function activeAudioFxPresetIds(chain: HfAudioFxChain): string[] {
   const seen: string[] = [];
-  for (const node of chain.nodes) {
+  for (let i = 0; i < chain.nodes.length; i++) {
+    const node = chain.nodes[i]!;
     if (node.fromPreset && !seen.includes(node.fromPreset)) seen.push(node.fromPreset);
   }
   return seen;

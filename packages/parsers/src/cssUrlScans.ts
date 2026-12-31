@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 // Forward scans that find what the CSS regex in each doc comment finds, in linear time.
 
 /** One match as `matchAll` reports it: where it starts, then the full text and each group. */
@@ -132,7 +133,7 @@ export const cssUrlMatches = (source: string) => urlMatches(source, trimmedUrlAr
 /** Matches of `/\burl\(\s*(["']?)([^)"']+)\1\s*\)/g`. */
 export const rawCssUrlMatches = (source: string) => urlMatches(source, rawUrlArgument);
 
-function cssStringEnd(source: string, start: number): number {
+function cssStringEnd(source: string, start: int): int {
   for (let i = start + 1; i < source.length; i++) {
     const c = source[i];
     if (c === source[start] || c === "\n" || c === "\r" || c === "\f") return i;
@@ -144,7 +145,7 @@ function cssStringEnd(source: string, start: number): number {
 const URL_ESCAPE = /\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f])/iy;
 
 // Quotes, braces and comment openers after the first bad character are part of the bad URL.
-function badUrlEnd(source: string, start: number): number {
+function badUrlEnd(source: string, start: int): int {
   for (let i = start; i < source.length; i++) {
     if (source[i] === ")") return i + 1;
     if (source[i] === "\\") i++;

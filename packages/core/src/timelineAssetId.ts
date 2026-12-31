@@ -1,11 +1,12 @@
+import type { int } from "@verifyscript/core";
 import { decodedUrlPath } from "@hyperframes/parsers/url-path";
 import { templateContent } from "@hyperframes/parsers/sub-composition-validity";
 
 function trimIdUnderscores(value: string): string {
-  let start = 0;
-  let end = value.length;
-  while (value[start] === "_") start += 1;
-  while (end > start && value[end - 1] === "_") end -= 1;
+  let start: int = 0;
+  let end: int = value.length;
+  while (value.charAt(start) === "_") start += 1;
+  while (end > start && value.charAt(end - 1) === "_") end -= 1;
   return value.slice(start, end);
 }
 

@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 import { realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
@@ -27,7 +28,7 @@ export function projectPathSegments(relPath: string): string[] {
 }
 
 function withoutTrailingDotsOrSpaces(segment: string): string {
-  let end = segment.length;
+  let end: int = segment.length;
   while (end > 0 && (segment[end - 1] === "." || segment[end - 1] === " ")) end--;
   return segment.slice(0, end);
 }
