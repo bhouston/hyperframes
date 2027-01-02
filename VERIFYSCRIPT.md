@@ -1,13 +1,13 @@
 # VerifyScript contracts
 
-This branch adds VerifyScript contracts to HyperFrames. Check them with VerifyScript 0.0.24:
+This branch adds VerifyScript contracts to HyperFrames. Run the check from the repository root.
 
 ```sh
-bun install --frozen-lockfile
+bun install --frozen-lockfile --ignore-scripts
 bun run verify
 ```
 
-The check verifies 480 functions and ends with no diagnostics. It takes about six minutes and 2 GB of memory.
+The study tracks 480 contract proofs. The check with a 4 GiB heap reached the five-hour time limit before completing.
 
 The contracts cover two folders: `packages/parsers/src` and `packages/core/src`. They describe times and lengths of clips, the scanners for HTML, CSS and scripts, settings of audio and colors, and the checks of messages between the studio and the preview. The other folders of the project have no contracts.
 
