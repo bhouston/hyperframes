@@ -88,7 +88,7 @@
     "@commitlint/config-conventional": "^20.5.0",
     "@hyperframes/player": "workspace:*",
     "@types/node": "^25.0.10",
-    "@verifyscript/core": "0.0.24",
+    "@verifyscript/core": "0.0.26",
     "esbuild": "^0.28.2",
     "fallow": "^3.34.1",
     "happy-dom": "^21.0.4",
@@ -100,7 +100,7 @@
     "tsx": "^4.21.0",
     "typescript": "^5.0.0",
     "typescript-native": "npm:typescript@7.0.2",
-    "verifyscript": "0.0.24",
+    "verifyscript": "0.0.26",
     "vitest": "^4.1.12"
   },
   "resolutions": {
