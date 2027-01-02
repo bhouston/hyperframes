@@ -63,6 +63,10 @@ export function elementForHandle(handle: EditingElementHandle): Element | null {
 /** How many elements hold a live entry; for tests of the bound. */
 export const trackedHandleCount = () => elements.size;
 
+/**
+ * @ensures implies(result, a.file === b.file && a.compositionId === b.compositionId)
+ * @ensures implies(a.originalCompositionId !== b.originalCompositionId, !result)
+ */
 const sameSource = (a: EditingElementSource, b: EditingElementSource) =>
   a.file === b.file &&
   a.compositionId === b.compositionId &&
@@ -160,6 +164,10 @@ export function elementHit(element: Element): EditingElementHit {
   };
 }
 
+/**
+ * @ensures result === undefined || result === value
+ * @ensures implies(value === "" || value === undefined, result === undefined)
+ */
 const whole = (value: string | undefined) =>
   value && value.length <= MAX_ELEMENT_VALUE ? value : undefined;
 

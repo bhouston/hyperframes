@@ -4,9 +4,13 @@ import { wallClearTimeout, wallSetTimeout } from "./runtime/wallClock";
 
 const PEAK_BYTES_PER_SECOND = 48_000 * 2 * 4 * 2;
 export const DECODE_PEAK_BUDGET_BYTES = 1.5 * 1024 ** 3;
+/** @ensures implies(seconds >= 0, result >= 0) && implies(seconds === 0, result === 0) */
 export const decodePeakBytes = (seconds: number): number => seconds * PEAK_BYTES_PER_SECOND;
 
-/** Analysis PCM rate: 48 kHz up to 20 minutes, 24 kHz past it, so a long file holds half the samples. */
+/**
+ * Analysis PCM rate: 48 kHz up to 20 minutes, 24 kHz past it, so a long file holds half the samples.
+ * @ensures implies(0 <= seconds && seconds <= 1200, result === 48000) && implies(seconds > 1200, result === 24000)
+ */
 export const pcmRateFor = (seconds: number): 48_000 | 24_000 =>
   seconds <= 20 * 60 ? 48_000 : 24_000;
 
@@ -59,6 +63,10 @@ export async function assertDecodeFits(
   return "read";
 }
 
+/**
+ * @ensures implies(byteLength === 0, result)
+ * @ensures implies(byteLength > UNREAD_LENGTH_MAX_BYTES, !result)
+ */
 export const unreadFits = (byteLength: number): boolean => byteLength <= UNREAD_LENGTH_MAX_BYTES;
 
 /** `url` decoded whole into `context` within the budget: a read length past it is never fetched. */

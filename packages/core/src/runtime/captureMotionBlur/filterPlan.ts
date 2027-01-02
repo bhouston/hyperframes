@@ -28,6 +28,7 @@ const MIN_TRAVEL = 0.5;
 const MIN_SIGMA = 0.35;
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+/** @ensures identityKeepsTheMiddle: implies(m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 && m.e === 0 && m.f === 0 && 0 < w && w < 1e9 && 0 < h && h < 1e9, result[0] === w / 2 && result[1] === h / 2) */
 const centre = (m: Affine, w: number, h: number): [number, number] => [
   m.a * (w / 2) + m.c * (h / 2) + m.e,
   m.b * (w / 2) + m.d * (h / 2) + m.f,

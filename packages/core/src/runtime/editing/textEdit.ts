@@ -68,7 +68,8 @@ const EDITING_OUTLINE = "2px solid #3CE6AC";
 const MAX_STYLE_VALUE = 256;
 const MAX_COLOURS = 16;
 const STYLE_VALUES: Record<string, (value: string) => boolean> = {
-  color: (value) => value.length <= MAX_STYLE_VALUE,
+  /** @ensures implies(value === "", result) && implies(value.length > 256, !result) */
+  color: (value: string) => value.length <= MAX_STYLE_VALUE,
   "font-weight": (value) => value === "700",
   "font-style": (value) => value === "italic",
   "text-decoration-line": (value) => value === "underline",
@@ -111,8 +112,13 @@ const isStyle = (value: unknown): value is Style =>
       Object.hasOwn(STYLE_VALUES, key) &&
       (set === null || (typeof set === "string" && STYLE_VALUES[key]!(set))),
   );
+/**
+ * @ensures implies(result, typeof value === "string")
+ * @ensures implies(value === "", result)
+ */
 const isShortText = (value: unknown): value is string =>
   typeof value === "string" && value.length <= MAX_STYLE_VALUE;
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
@@ -178,6 +184,10 @@ export function textEditAwayEvent(data: unknown, version: number): TextEditAwayE
   return { handle, button, point, viewportWidth, keys };
 }
 
+/**
+ * @ensures implies(value === null || value === "", result)
+ * @ensures implies(value === undefined || typeof value === "number", !result)
+ */
 const isValue = (value: unknown) =>
   value === null || (typeof value === "string" && value.length <= MAX_TEXT_MARKUP);
 const isTextMarkupOrNull = (value: unknown): value is string | null =>

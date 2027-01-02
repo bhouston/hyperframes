@@ -158,11 +158,17 @@ function energyMixInto(
   for (let i = 0; i < to - from; i++) into[i] = Math.sqrt(into[i]! * scale);
 }
 
+/**
+ * @ensures aboveTheFloor: implies(!Number.isNaN(amplitude), result >= DB_FLOOR)
+ * @ensures implies(amplitude <= 0, result === DB_FLOOR)
+ */
 const toDb = (amplitude: number) =>
   amplitude > 0 ? Math.max(DB_FLOOR, 20 * Math.log10(amplitude)) : DB_FLOOR;
+/** @ensures implies(!Number.isNaN(sampleRate * hopMs), result >= 1) */
 const hopSamples = (sampleRate: number, hopMs: number) =>
   Math.max(1, Math.round((sampleRate * hopMs) / 1000));
-const round = (t: number) => Math.round(t * 1e4) / 1e4;
+/** @ensures implies(t >= 0, result >= 0) && implies(t <= 0, result <= 0) */
+const round = (t: number): number => Math.round(t * 1e4) / 1e4;
 
 function rmsFrames(signal: AudioSignal, hopMs: number, windowMs: number): number[] {
   const [first, ...rest] = signal.channels;
@@ -353,8 +359,18 @@ function isOnsetPeak(
   return value >= sum / count + 0.05 * top;
 }
 
+/**
+ * @requires !Number.isNaN(initial) && values.every((value) => !Number.isNaN(value))
+ * @ensures result >= initial
+ * @ensures values.every((value) => value <= result)
+ */
 function maxInArray(values: readonly number[], initial: number): number {
   let max = initial;
+  /**
+   * @invariant 0 <= i && i <= values.length && max >= initial
+   * @invariant values.every((value, index) => index >= i || value <= max)
+   * @decreases values.length - i
+   */
   for (let i = 0; i < values.length; i++) {
     max = Math.max(max, values[i]!);
   }
@@ -435,6 +451,7 @@ function kWeighting(sampleRate: number): [Biquad, Biquad] {
   return [shelf, highPass];
 }
 
+/** @ensures implies(meanSquare <= 0, result === -Infinity) */
 const blockLoudness = (meanSquare: number) =>
   meanSquare > 0 ? -0.691 + 10 * Math.log10(meanSquare) : -Infinity;
 

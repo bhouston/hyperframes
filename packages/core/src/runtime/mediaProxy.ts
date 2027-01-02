@@ -321,11 +321,23 @@ function lightCopyNoLongerNeeded(el: HTMLMediaElement, needed: PreviewProxyBox):
   return facts !== null && !wantsLighterCopy(facts, needed, previewQuality);
 }
 
-function boxCovers(current: PreviewProxyBox, needed: PreviewProxyBox | null, exact: boolean) {
+/**
+ * @ensures implies(needed === null, !result)
+ * @ensures implies(result && needed !== null, needed.width <= current.width && needed.height <= current.height)
+ */
+function boxCovers(
+  current: PreviewProxyBox,
+  needed: PreviewProxyBox | null,
+  exact: boolean,
+): boolean {
   if (exact) return needed?.width === current.width && needed.height === current.height;
   return needed !== null && needed.width <= current.width && needed.height <= current.height;
 }
 
+/**
+ * @ensures implies(!Number.isNaN(needed.width) && !Number.isNaN(current.width), result.width >= needed.width && result.width >= current.width)
+ * @ensures implies(!Number.isNaN(needed.height) && !Number.isNaN(current.height), result.height >= needed.height && result.height >= current.height)
+ */
 function growOnly(needed: PreviewProxyBox, current: PreviewProxyBox): PreviewProxyBox {
   return {
     width: Math.max(needed.width, current.width),
@@ -535,6 +547,7 @@ const sizeRules = new Set<string>();
 const pinnedSizes = new WeakMap<HTMLMediaElement, { href: string; mark: string }>();
 // Read before a hold or a still lays the box out instead of the file.
 const sizedBeforeCopy = new WeakMap<HTMLMediaElement, boolean>();
+/** @ensures implies(src === null || src === "" || src === "a.mp4", !result) && implies(src === "a.mp4?hf-proxy=1", result) */
 const isCopyAddress = (src: string | null) => /[?&]hf-proxy=/.test(src ?? "");
 
 /** While a smaller copy plays, a video the film leaves unsized keeps the size its file gave it. */
@@ -1025,6 +1038,7 @@ function copyLoadEnds(el: HTMLMediaElement, href: string): Promise<void> {
  * Swap `el` to its alpha-aware proxy URL, evict stale per-source sync state, and
  * emit the one-time diagnostic + console line. Safe to call from any of the
  * three triggers (proactive/reactive/tertiary); a no-op if already swapped.
+ * @ensures implies(entry === null, result === "auto") && implies(entry !== null, result !== "auto")
  */
 function copyVariant(entry: MediaCodecMapEntry | null): string {
   if (!entry) return "auto";

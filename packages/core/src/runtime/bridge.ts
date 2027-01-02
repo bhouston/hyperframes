@@ -111,6 +111,7 @@ const MAX_FLASH_SELECTORS = 100;
 const MAX_SELECTOR_LENGTH = 1000;
 const MAX_PARENT_AUDIO_KEY = 8192;
 
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
@@ -122,10 +123,19 @@ function readNumber(value: unknown, fallback: number): number | null {
   return isFiniteNumber(value) ? value : null;
 }
 
+/**
+ * @ensures implies(typeof value !== "string", !result)
+ * @ensures implies(value === "", result)
+ * @ensures implies(typeof value === "string" && value.length > 100000, !result)
+ */
 function isBoundedString(value: unknown): value is string {
   return typeof value === "string" && value.length <= MAX_SELECTOR_LENGTH;
 }
 
+/**
+ * @ensures implies(value === null || value === undefined || value === "", result)
+ * @ensures implies(typeof value === "number" || typeof value === "boolean", !result)
+ */
 function isOptionalBoundedString(value: unknown): boolean {
   return value == null || isBoundedString(value);
 }

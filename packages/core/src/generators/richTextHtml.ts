@@ -1,6 +1,10 @@
 import { parseHTML } from "@hyperframes/parsers/linkedom";
 import { sanitizeRichTextChildren } from "../utils/richTextSanitize";
 
+/**
+ * @ensures implies(value === "a", result === "a") && implies(value === "<", result === "&lt;")
+ * @ensures implies(value === "", result === "")
+ */
 function escape(value: string): string {
   return value
     .replace(/&/g, "&amp;")

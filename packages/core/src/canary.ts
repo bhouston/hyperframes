@@ -89,9 +89,16 @@ export interface CanaryInput {
  * `canary.test.ts`, unit ids by being UUIDs. Widening either means switching
  * to a UTF-8 encoding here first, which is not free in the browser bundle
  * (`TextEncoder` is fine; `Buffer` is not).
+ * @ensures unsigned32Bit: 0 <= result && result <= 4294967295 && Number.isInteger(result)
+ * @ensures implies(input === "", result === 2166136261)
  */
 export function fnv1a32(input: string): number {
   let hash = 0x811c9dc5;
+  /**
+   * @invariant 0 <= i && i <= input.length && 0 <= hash && hash <= 4294967295 && Number.isInteger(hash)
+   * @invariant implies(i === 0, hash === 2166136261)
+   * @decreases input.length - i
+   */
   for (let i = 0; i < input.length; i++) {
     hash ^= input.charCodeAt(i);
     // hash * 16777619, kept in 32-bit unsigned range without Math.imul overflow
@@ -100,7 +107,10 @@ export function fnv1a32(input: string): number {
   return hash >>> 0;
 }
 
-/** The 0-99 slot a unit occupies for a given feature. Exported for tests and diagnostics. */
+/**
+ * The 0-99 slot a unit occupies for a given feature. Exported for tests and diagnostics.
+ * @ensures 0 <= result && result < 100
+ */
 export function canaryBucket(feature: string, unitId: string): number {
   return fnv1a32(`${feature}:${unitId}`) % 100;
 }
@@ -111,6 +121,8 @@ export function canaryBucket(feature: string, unitId: string): number {
  * Fails closed on a missing id: the canary exists to bound blast radius, so
  * "we don't know who this is" must mean "not enrolled", never "enrol
  * everyone".
+ * @ensures implies(input.override === true, result.enabled && result.reason === "forced_on") && implies(input.override === false, !result.enabled && result.reason === "forced_off")
+ * @ensures implies(input.override === undefined && input.percentage === 0, !result.enabled) && implies(input.override === undefined && input.percentage === 100, result.enabled)
  */
 export function evaluateCanary(input: CanaryInput): CanaryDecision {
   if (input.override === true) return { enabled: true, reason: "forced_on" };
@@ -144,6 +156,8 @@ export function evaluateCanary(input: CanaryInput): CanaryDecision {
  * unset/empty so the percentage decides — matching how the existing HF_*
  * knobs treat a set-but-empty var, and avoiding the failure mode where an
  * exported-but-empty variable silently forces a feature on.
+ * @ensures implies(raw === undefined || raw === "" || raw === "maybe", result === undefined)
+ * @ensures implies(raw === "1" || raw === "true" || raw === "on" || raw === "yes", result === true) && implies(raw === "0" || raw === "false" || raw === "off" || raw === "no", result === false)
  */
 export function parseCanaryOverride(raw: string | undefined): boolean | undefined {
   const v = raw?.trim().toLowerCase();
@@ -170,7 +184,10 @@ export function parseCanaryOverride(raw: string | undefined): boolean | undefine
  */
 export const CANARY_FEATURE_PREFIX = "$feature/canary-";
 
-/** `de-parallel-router` → `$feature/canary-de-parallel-router`. */
+/**
+ * `de-parallel-router` → `$feature/canary-de-parallel-router`.
+ * @ensures result.endsWith(name) && result.length === CANARY_FEATURE_PREFIX.length + name.length
+ */
 export function canaryFeatureKey(name: string): string {
   return `${CANARY_FEATURE_PREFIX}${name}`;
 }
@@ -183,6 +200,7 @@ export function canaryFeatureKey(name: string): string {
  * is an ordinary property that sits alongside.
  *
  * `de-parallel-router` → `canary_reason_de_parallel_router`.
+ * @ensures result.startsWith("canary_reason_")
  */
 export function canaryReasonKey(name: string): string {
   return `canary_reason_${name.replace(/[^A-Za-z0-9]+/g, "_")}`;

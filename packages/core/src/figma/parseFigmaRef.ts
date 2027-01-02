@@ -2,6 +2,10 @@ import type { FigmaRef } from "./types";
 
 const FILE_KEY_RE = /\/(?:design|file|proto)\/([A-Za-z0-9]+)/;
 
+/**
+ * @ensures !result.includes("-")
+ * @ensures result.length === raw.length
+ */
 function normalizeNodeId(raw: string): string {
   return raw.replaceAll("-", ":");
 }

@@ -92,15 +92,21 @@ function clamp(value: number, key: AdjustKey): number {
   return Math.min(limit.max, Math.max(limit.min, value));
 }
 
+/**
+ * @ensures noNegativeZero: !Object.is(result, -0)
+ * @ensures implies(value === 0, result === 0)
+ */
 function round(value: number): number {
   const rounded = Math.round(value * 1000) / 1000;
   return Object.is(rounded, -0) ? 0 : rounded;
 }
 
+/** @ensures implies(values.length === 0, result === 0) */
 function average(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -226,7 +226,10 @@ export function removeLevelling(chain: HfAudioFxChain): {
   };
 }
 
-/** What the module says when it is closed. */
+/**
+ * What the module says when it is closed.
+ * @ensures implies(points.length === 0 || points.every((point) => point.v === 0), result === "Already even: nothing to do")
+ */
 export function levellingSummary(points: readonly HfAutomationPoint[]): string {
   const moves = points.filter((p) => p.v !== 0);
   if (moves.length === 0) return "Already even: nothing to do";

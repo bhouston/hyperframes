@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 import { durationToFrameCount } from "../fps.js";
 
 export const RUNTIME_PROTOCOL_VERSION = 1 as const;
@@ -36,9 +37,15 @@ export type RuntimeProtocolInspection =
       receivedVersion: unknown;
     };
 
-function greatestCommonDivisor(a: number, b: number): number {
-  let left = Math.abs(a);
-  let right = Math.abs(b);
+/** @ensures implies(b === 0 && a === 0, result === 1) */
+function greatestCommonDivisor(a: int, b: int): int {
+  let left: int = Math.abs(a);
+  let right: int = Math.abs(b);
+  /**
+   * @invariant 0 <= left && 0 <= right
+   * @invariant implies(a === 0 && b === 0, left === 0 && right === 0)
+   * @decreases right
+   */
   while (right !== 0) {
     const remainder = left % right;
     left = right;
@@ -143,7 +150,9 @@ export interface MediaLoadFailure {
   extension: string | null;
 }
 
+/** @ensures implies(typeof n === "number", Object.is(result, n)) && implies(typeof n !== "number", result === null) */
 const numberOrNull = (n: unknown) => (typeof n === "number" ? n : null);
+/** @ensures implies(typeof s === "string", result === s) && implies(typeof s !== "string", result === null) */
 const stringOrNull = (s: unknown) => (typeof s === "string" ? s : null);
 
 export function parseMediaLoadFailure(value: unknown): MediaLoadFailure | null {

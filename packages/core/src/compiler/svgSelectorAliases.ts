@@ -99,6 +99,7 @@ type ParsedAttribute = NonNullable<ReturnType<typeof tokens.parseAttributeSelect
 type Namespaces = ReadonlyMap<string, string | null>;
 
 type Fold = (text: string) => string;
+/** @ensures result === text */
 const same: Fold = (text) => text;
 const reversed: Fold = (text) => text.split("").reverse().join("");
 const whitespace = /[ \t\r\n\f]+/;

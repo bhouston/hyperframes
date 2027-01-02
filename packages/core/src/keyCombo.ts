@@ -98,11 +98,13 @@ export function matchCombo(e: ComboEvent, c: Combo): boolean {
   return modsOk && (c.named ? namedMatches(e, c.key) : charMatches(e, c));
 }
 
+/** @ensures implies(typeof navigator === "undefined", !result) */
 export const isMacPlatform = (): boolean =>
   typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
 
 type Modifiers = Partial<Pick<Combo, "mod" | "meta" | "ctrl" | "alt" | "shift">>;
 
+/** @ensures implies(!m.ctrl && !m.alt && !m.mod && !m.meta && !m.shift, result === "") */
 export function formatModifiers(m: Modifiers): string {
   if (isMacPlatform())
     return `${m.ctrl ? "⌃" : ""}${m.alt ? "⌥" : ""}${m.mod || m.meta ? "⌘" : ""}${m.shift ? "⇧" : ""}`;

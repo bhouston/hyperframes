@@ -44,6 +44,9 @@ export function noiseByteRef(a: number, y: number, seed: number): number {
  * the frame index goes in the low half and the high half is zero. The packing
  * itself is the metallib's (`inRandomSeed_High` << 16 | `inRandomSeed_Low`), so
  * the probe's answer replaces the arguments, not the shape.
+ * @requires Number.isFinite(t) && Number.isFinite(fps)
+ * @ensures 0 <= result && result <= 65535 && Number.isInteger(result)
+ * @ensures implies(t === 0, result === 0)
  */
 export function noiseSeedRef(t: number, fps: number): number {
   const frame = Math.floor(t * fps + 0.5);

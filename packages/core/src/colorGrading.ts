@@ -1104,15 +1104,26 @@ function normalizePalette(value: unknown): readonly string[] | null {
   return value.map((color) => color.toLowerCase());
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * @requires min <= max
+ * @ensures implies(Number.isFinite(value), min <= result && result <= max)
+ * @ensures implies(min <= value && value <= max && Number.isFinite(value), result === value)
+ * @ensures implies(!Number.isFinite(value), result === 0)
+ */
 function clamp(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * @requires 0 <= fallback && fallback <= 1
+ * @ensures 0 <= result && result <= 1
+ */
 function clampUnit(value: unknown, fallback: number): number {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(parsed)) return fallback;
@@ -1125,17 +1136,27 @@ function readLimitedValue(value: unknown, limit: { min: number; max: number }): 
   return clamp(parsed, limit.min, limit.max);
 }
 
+/**
+ * @ensures implies(typeof value === "number" && Number.isFinite(value), 0 <= result && result < 360)
+ * @ensures implies(typeof value === "number" && !Number.isFinite(value), Object.is(result, fallback))
+ */
 function wrapDegrees(value: unknown, fallback = 0): number {
   const parsed = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return ((parsed % 360) + 360) % 360;
 }
 
+/** @ensures implies(value === min && min < max && Math.abs(min) <= 1e9 && Math.abs(max) <= 1e9, result === 0) */
 function smoothstep(min: number, max: number, value: number): number {
   const normalized = clamp((value - min) / (max - min), 0, 1);
   return normalized * normalized * (3 - 2 * normalized);
 }
 
+/**
+ * @requires Number.isFinite(value) && Math.abs(min) <= 1e6 && Math.abs(max) <= 1e6 && min <= max && (softness <= 0 || (1e-3 <= softness && softness <= 1e6))
+ * @ensures implies(min <= value && value <= max, result === 1)
+ * @ensures implies(softness <= 0 && (value < min || value > max), result === 0)
+ */
 function softRangeMask(value: number, min: number, max: number, softness: number): number {
   if (value < min) {
     return softness <= 0 ? 0 : smoothstep(min - softness, min, value);
@@ -1201,6 +1222,10 @@ function normalizeCurvePoint(value: unknown): HfColorCurvePoint | null {
     : null;
 }
 
+/**
+ * @ensures implies(points.length <= 1, !result)
+ * @ensures implies(points.length === 2, result === (points[0][0] === points[1][0]))
+ */
 function hasDuplicateCurveInputs(points: readonly HfColorCurvePoint[]): boolean {
   return points.some((point, index) => index > 0 && point[0] === points[index - 1]?.[0]);
 }
@@ -1353,6 +1378,11 @@ function normalizeSecondaries(value: unknown): readonly NormalizedHfColorGrading
   return result;
 }
 
+/**
+ * @ensures implies(value === null || value === undefined || value === "", result === null)
+ * @ensures implies(value === "warm", result === "warm")
+ * @ensures result !== ""
+ */
 function normalizePresetId(value: unknown): HfColorGradingPresetId | string | null {
   if (value == null) return null;
   const preset = String(value).trim();

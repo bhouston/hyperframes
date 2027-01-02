@@ -28,9 +28,19 @@ const borderWidths = (style: CSSStyleDeclaration): number[] =>
       : 0,
   );
 
+/** @ensures Object.is(result, r.bottom - r.top) */
 const height = (r: Rect) => r.bottom - r.top;
+/**
+ * @ensures implies(x < r.left || x > r.right || y < r.top || y > r.bottom, !result)
+ * @ensures implies(x === r.left && y === r.top && r.left <= r.right && r.top <= r.bottom, result)
+ */
 const holds = (r: Rect, x: number, y: number) =>
   x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+/**
+ * @requires !Number.isNaN(a.left) && !Number.isNaN(b.left) && !Number.isNaN(a.right) && !Number.isNaN(b.right) && !Number.isNaN(a.top) && !Number.isNaN(b.top) && !Number.isNaN(a.bottom) && !Number.isNaN(b.bottom)
+ * @ensures containsTheFirst: result.left <= a.left && result.right >= a.right && result.top <= a.top && result.bottom >= a.bottom
+ * @ensures containsTheSecond: result.left <= b.left && result.right >= b.right && result.top <= b.top && result.bottom >= b.bottom
+ */
 const unite = (a: Rect, b: Rect): Rect => ({
   left: Math.min(a.left, b.left),
   right: Math.max(a.right, b.right),

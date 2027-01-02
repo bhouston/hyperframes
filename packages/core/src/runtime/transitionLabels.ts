@@ -5,6 +5,7 @@ type TimelineWithLabels = {
   getLabels?: () => Record<string, number>;
 };
 
+/** @ensures implies(!label.startsWith("hf:transition:"), result === null) */
 function transitionParts(label: string): [string, string] | null {
   if (!label.startsWith(TRANSITION_LABEL_PREFIX)) return null;
   const parts = label.slice(TRANSITION_LABEL_PREFIX.length).split(":");

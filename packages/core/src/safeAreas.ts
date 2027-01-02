@@ -41,6 +41,11 @@ export const TITLE_SAFE_PERCENT = 80;
 
 export const SAFE_BOX_PERCENTS = [ACTION_SAFE_PERCENT, TITLE_SAFE_PERCENT] as const;
 
+/**
+ * @requires 0 <= boxPercent && boxPercent <= 100
+ * @ensures 0 <= result && result <= 50
+ * @ensures implies(boxPercent === 100, result === 0) && implies(boxPercent === 90, result === 5)
+ */
 export function safeBoxInsetPercent(boxPercent: number): number {
   return (100 - boxPercent) / 2;
 }

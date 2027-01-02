@@ -16,6 +16,10 @@ export const MAX_GROUP_VALUE = 200_000;
 
 export type SetAudioGroupAttributeParams = { id: string; attr: string; value: string | null };
 
+/**
+ * @ensures implies(result, typeof value === "string" && value !== "")
+ * @ensures implies(value === "music", result)
+ */
 export const isGroupId = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= MAX_GROUP_ID;
 

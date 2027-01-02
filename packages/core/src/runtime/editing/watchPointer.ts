@@ -30,7 +30,12 @@ const isRecord = (value: unknown): value is Fields =>
   Object.prototype.toString.call(value) === "[object Object]";
 const keysAre = (value: unknown, keys: string): value is Fields =>
   isRecord(value) && Object.keys(value).sort().join() === keys;
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 const finite = (value: unknown): value is number => Number.isFinite(value);
+/**
+ * @ensures implies(result, typeof value === "number" && Number.isSafeInteger(value) && value >= 0)
+ * @ensures implies(value === 0, result)
+ */
 const isSeq = (value: unknown): value is number =>
   Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= MAX_POINT_SEQ;
 const seqOf = (fields: Fields) => (isSeq(fields.seq) ? { seq: fields.seq } : {});

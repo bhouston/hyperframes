@@ -28,11 +28,14 @@ const DEFAULT_TYPEOF: Record<CompositionVariableType, "string" | "number" | "boo
  * CSS custom props and text bindings; font/image values are object-shaped.
  * Shared so the SDK's CSS-compat writes, the runtime bindings, and Studio's
  * display logic can never disagree on what "scalar" means.
+ * @ensures implies(value === null || value === undefined || typeof value === "object", !result)
+ * @ensures result === (typeof value === "string" || typeof value === "number" || typeof value === "boolean")
  */
 export function isScalarVariableValue(value: unknown): value is string | number | boolean {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
 }
 
+/** @ensures result === (typeof v === "object" && v !== null && !Array.isArray(v)) */
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -116,6 +119,7 @@ export function parseCompositionVariables(htmlEl: Element): CompositionVariable[
  * verdict on a declared default statically: a value this rejects is dropped at
  * bind time and the element's authored fallback renders instead, so a second copy
  * of the scheme list would let lint and the runtime disagree silently.
+ * @ensures implies(url === "", result)
  */
 export function isSafeMediaUrl(url: string): boolean {
   // Browsers ignore ASCII control chars/whitespace when parsing a URL, so strip

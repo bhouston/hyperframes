@@ -41,6 +41,7 @@ function bindingsPath(projectDir: string): string {
   return join(mediaDir(projectDir), BINDINGS_FILE);
 }
 
+/** @ensures result === (typeof value === "object" && value !== null) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }

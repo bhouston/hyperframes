@@ -45,6 +45,7 @@ const MAX_ITERS = 512;
 // ponytail: clone budget per script; >10x the measured max of 21,000 (registry, examples, skills, docs, producer tests).
 const MAX_EXPANDED_NODES = 250_000;
 
+/** @ensures result.left === MAX_EXPANDED_NODES && result.left > 0 */
 export function expansionBudget(): { left: number } {
   return { left: MAX_EXPANDED_NODES };
 }
@@ -628,10 +629,19 @@ function loopStep(update: Node, varName: string, resolve: LiteralResolver): numb
   return assignStep(update, resolve);
 }
 
+/**
+ * @ensures result === undefined || (Object.is(result, v) && Number.isFinite(result))
+ * @ensures implies(result === undefined, typeof v !== "number" || !Number.isFinite(v))
+ */
 function asNum(v: unknown): number | undefined {
   return typeof v === "number" && Number.isFinite(v) ? v : undefined;
 }
 
+/**
+ * @ensures implies(x === end, result === (op === "<=" || op === ">="))
+ * @ensures implies(x < end, result === (op === "<" || op === "<="))
+ * @ensures implies(x > end, result === (op === ">" || op === ">="))
+ */
 function loopSatisfied(op: string, x: number, end: number): boolean {
   if (op === "<") return x < end;
   if (op === "<=") return x <= end;

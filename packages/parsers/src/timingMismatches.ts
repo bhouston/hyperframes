@@ -42,6 +42,11 @@ const toNode = (el: Element): DomNode => ({
   el,
 });
 
+/**
+ * @ensures result === null || Number.isFinite(result)
+ * @ensures implies(value === null || value === undefined || value === "", result === null)
+ * @ensures implies(value === "1.5", result === 1.5)
+ */
 const numeric = (value: string | null | undefined): number | null => {
   if (value == null || value.trim() === "") return null;
   const n = Number(value);

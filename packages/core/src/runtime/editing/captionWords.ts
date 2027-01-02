@@ -17,6 +17,10 @@ export interface CaptionWordBox {
 /** `words[i]` is how many words Studio's model has in the i-th `.caption-group`. */
 export type CaptionWordsParams = { words: number[] };
 
+/**
+ * @ensures implies(result, typeof value === "number" && Number.isSafeInteger(value) && value >= 0)
+ * @ensures implies(value === 0, result) && implies(value === -1 || value === 0.5, !result)
+ */
 export const isCaptionIndex = (value: unknown): value is number =>
   Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) < MAX_CAPTION_WORDS;
 

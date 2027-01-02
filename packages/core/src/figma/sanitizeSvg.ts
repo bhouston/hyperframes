@@ -8,6 +8,10 @@ import {
   SVG_ELEMENTS as SAFE_ELEMENTS,
 } from "../utils/svgAllowlist";
 
+/**
+ * @ensures name.endsWith(result)
+ * @ensures implies(!name.includes(":"), result === name)
+ */
 function localName(name: string): string {
   const i = name.lastIndexOf(":");
   return i === -1 ? name : name.slice(i + 1);
@@ -16,6 +20,10 @@ function localName(name: string): string {
 /** href/xlink:href (any prefix): a same-document fragment always, `data:image/` only off `<a>`
  * (an `<a>` navigates the top-level document on click; `<use>`/`<image>`/`<feImage>` only fetch
  * it as an inert image resource). */
+/**
+ * @ensures implies(value === "#a", result) && implies(value === "" || value === "https://a.b" || value === "javascript:a" || value === "data:text/html,a", !result)
+ * @ensures linksCannotCarryData: implies(value === "data:image/png,a" && tagLocalName === "a", !result) && implies(value === "data:image/png,a" && tagLocalName === "image", result)
+ */
 function isAllowedHref(value: string, tagLocalName: string): boolean {
   const v = value.trim();
   if (v.startsWith("#")) return true;
@@ -97,6 +105,7 @@ function canonicalCss(text: string): string {
 
 // The scans below are single-pass indexOf loops, not regexes: the input is attacker-controlled
 // and a backtracking regex here stalled the CLI for seconds on a few KB of padding.
+/** @ensures implies(c === "a" || c === "-" || c === "_" || c === "0", result) && implies(c === undefined || c === "" || c === "(" || c === " ", !result) */
 function isCssNameChar(c: string | undefined): boolean {
   return c !== undefined && /[-\w]/.test(c);
 }
@@ -115,6 +124,7 @@ function everyFunctionIsSafe(css: string): boolean {
 }
 
 // A value holding "(" is rejected, so no second url( can hide inside the one being checked.
+/** @ensures implies(raw === "#a", result) && implies(raw === "" || raw === "a.svg" || raw === "https://a.b/#c", !result) */
 function isLocalUrlValue(raw: string): boolean {
   const value = raw.trim().replace(/^['"]/, "");
   return value.startsWith("#") && !value.includes("(");
@@ -134,6 +144,7 @@ function isSafeCss(text: string): boolean {
   return !css.includes("@import") && everyFunctionIsSafe(css) && everyUrlIsLocalFragment(css);
 }
 
+/** @ensures implies(name === "xmlns" || name === "xmlns:xlink", result) && implies(name === "" || name === "xlink:href" || name === "xmlnsa", !result) */
 function isXmlnsAttribute(name: string): boolean {
   return name === "xmlns" || name.startsWith("xmlns:");
 }

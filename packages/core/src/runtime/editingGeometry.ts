@@ -167,6 +167,7 @@ export function elementCornerPoints(
   };
 }
 
+/** @ensures result === null || (0 < result && result < Infinity) */
 const positive = (value: string | null) => {
   const parsed = Number.parseFloat(value ?? "");
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;

@@ -39,6 +39,8 @@ export type ChargeRebase = (addedBytes: number) => void;
  * Returns true only for paths that traverse up with `../`.
  * Plain relative paths like `assets/foo.svg` are ambiguous: two conventions are
  * in the wild, and only the filesystem can tell them apart — see `AssetExists`.
+ * @ensures implies(val === "../a.svg" || val === "..", result) && implies(val === "a.svg" || val === "./a.svg" || val === "..a", !result)
+ * @ensures implies(result, val.startsWith(".."))
  */
 function needsRewrite(val: string): boolean {
   return val.startsWith("../") || val === "..";

@@ -11,11 +11,16 @@ export interface ToneMapFrameColour extends ToneMapSourceColour {
 const BT2408_HLG_REFERENCE_WHITE_NITS = 203;
 const SDR_NOMINAL_PEAK_NITS = 100;
 
+/** @ensures result.startsWith(clip) */
 export const constantLuminanceNotice = (clip: string): string =>
   `${clip} has an unusual color label (bt2020c, constant luminance), so its colors may come out wrong. ` +
   `Converting the file to standard HDR or SDR first is safe.`;
 
-/** One zscale serves a stream: only an all-HLG one takes HLG's white, so a mixed one's PQ stays as is. */
+/**
+ * One zscale serves a stream: only an all-HLG one takes HLG's white, so a mixed one's PQ stays as is.
+ * @ensures implies(keyframeTransfers === undefined, result === SDR_NOMINAL_PEAK_NITS)
+ * @ensures implies(keyframeTransfers !== undefined && keyframeTransfers.length === 0, result === SDR_NOMINAL_PEAK_NITS)
+ */
 export const toneMapReferenceNits = (keyframeTransfers: readonly string[] | undefined): number =>
   keyframeTransfers?.length && keyframeTransfers.every((transfer) => transfer === "arib-std-b67")
     ? BT2408_HLG_REFERENCE_WHITE_NITS
@@ -68,7 +73,10 @@ export function hdrToSdrToneMapFilter(
   return `${setTags}zscale=${resizeBeforeToneMap}t=linear:npl=${npl}${pinned},tonemap=hable:desat=0,zscale=p=bt709:t=bt709:m=bt709:r=tv`;
 }
 
-/** ffmpeg args printing the first shown frame's tags; ffprobe's packet-bounded reads miss edit-list pre-roll. */
+/**
+ * ffmpeg args printing the first shown frame's tags; ffprobe's packet-bounded reads miss edit-list pre-roll.
+ * @ensures result.length === 13 && result[3] === videoPath
+ */
 export function firstFrameColourArgs(videoPath: string): string[] {
   return [
     ...["-hide_banner", "-nostats", "-i", videoPath, "-map", "0:v:0", "-frames:v", "1"],
@@ -99,6 +107,7 @@ export const parseKeyframeTransfers = (stderr: string): string[] =>
     ([, code = ""]) => TRANSFER_NAMES[code] ?? `code ${code}`,
   );
 
+/** @ensures implies(stderr === "", result.colorSpace === undefined && result.colorTransfer === undefined) */
 export function parseFirstFrameColour(stderr: string): ToneMapSourceColour {
   const tags = / color_space:(\S+) color_primaries:(\S+) color_trc:(\S+)/.exec(stderr);
   return tags ? { colorSpace: tags[1], colorPrimaries: tags[2], colorTransfer: tags[3] } : {};

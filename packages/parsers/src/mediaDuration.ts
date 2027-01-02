@@ -8,6 +8,10 @@ export type MediaTag = "video" | "audio" | "img";
  *  (browser or linkedom) or a plain attrs-record lookup -- callers pick whichever they have. */
 export type AttrReader = (name: string) => string | null | undefined;
 
+/**
+ * @ensures result === null || (result >= 0 && Number.isFinite(result))
+ * @ensures implies(raw === null || raw === undefined || raw === "" || raw === "-1", result === null)
+ */
 const nonNegative = (raw: string | null | undefined): number | null => {
   const value = parseNumeric(raw);
   return value !== null && value >= 0 ? value : null;
@@ -26,7 +30,12 @@ export function readMediaOffsetSeconds(getAttr: AttrReader): number {
 export const MIN_PLAYBACK_RATE = 0.1;
 export const MAX_PLAYBACK_RATE = 10;
 
-/** A playback rate clamped to the bounds above; anything non-positive or non-finite is 1. */
+/**
+ * A playback rate clamped to the bounds above; anything non-positive or non-finite is 1.
+ * @ensures inRange: MIN_PLAYBACK_RATE <= result && result <= MAX_PLAYBACK_RATE
+ * @ensures implies(MIN_PLAYBACK_RATE <= raw && raw <= MAX_PLAYBACK_RATE, result === raw)
+ * @ensures implies(!(raw > 0) || raw === Infinity, result === 1)
+ */
 export function clampPlaybackRate(raw: number): number {
   return Number.isFinite(raw) && raw > 0
     ? Math.max(MIN_PLAYBACK_RATE, Math.min(MAX_PLAYBACK_RATE, raw))
@@ -62,7 +71,12 @@ export function readAuthoredDurationSeconds(
  *  One owner; everything needing an untrimmed image length imports this. */
 export const DEFAULT_IMAGE_TIMELINE_DURATION_SECONDS = 3;
 
-/** The arithmetic alone: no attribute reading, no DOM, no probing. */
+/**
+ * The arithmetic alone: no attribute reading, no DOM, no probing.
+ * @ensures implies(!Number.isFinite(sourceDurationSeconds), result === null)
+ * @ensures neverNegative: implies(result !== null && !Number.isNaN(mediaStartSeconds), result >= 0)
+ * @ensures implies(Number.isFinite(sourceDurationSeconds) && mediaStartSeconds >= sourceDurationSeconds, result === 0)
+ */
 export function resolveNaturalDurationSeconds(
   sourceDurationSeconds: number,
   mediaStartSeconds: number,
@@ -92,6 +106,13 @@ export interface ResolveMediaDurationInput {
   playbackRate: number;
 }
 
+/**
+ * @requires !Number.isNaN(input.mediaStartSeconds)
+ * @ensures implies(input.authoredDurationSeconds !== null && input.authoredDurationSeconds > 0, result.source === "authored" && Object.is(result.seconds, input.authoredDurationSeconds))
+ * @ensures imagesHaveADefault: implies(input.tag === "img" && input.authoredDurationSeconds === null, result.source === "default" && result.seconds === DEFAULT_IMAGE_TIMELINE_DURATION_SECONDS)
+ * @ensures (result.source === "pending") === (result.seconds === null)
+ * @ensures neverNegative: result.seconds === null || result.seconds >= 0
+ */
 export function resolveMediaDuration(input: ResolveMediaDurationInput): MediaDurationResult {
   const { tag, authoredDurationSeconds, sourceDurationSeconds, mediaStartSeconds, playbackRate } =
     input;

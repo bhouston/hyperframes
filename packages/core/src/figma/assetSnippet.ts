@@ -1,5 +1,9 @@
 import type { AssetSnippet, FigmaManifestRecord } from "./types";
 
+/**
+ * @ensures implies(value === "a", result === "a") && implies(value === "<", result === "&lt;")
+ * @ensures implies(value === "", result === "")
+ */
 function escapeAttr(value: string): string {
   return value
     .replace(/&/g, "&amp;")

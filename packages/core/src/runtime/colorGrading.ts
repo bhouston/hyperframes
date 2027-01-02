@@ -1960,6 +1960,7 @@ function mainShaderFor(
   return compiled;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -1998,8 +1999,17 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : "LUT failed to load";
 }
 
+/**
+ * @ensures 0 <= result && result < 10000 && Number.isInteger(result)
+ * @ensures implies(value === "", result === 6261)
+ */
 function hashStringSeed(value: string): number {
   let hash = 2166136261;
+  /**
+   * @invariant 0 <= index && index <= value.length && Number.isSafeInteger(hash)
+   * @invariant implies(index === 0, hash === 2166136261)
+   * @decreases value.length - index
+   */
   for (let index = 0; index < value.length; index += 1) {
     hash ^= value.charCodeAt(index);
     hash = Math.imul(hash, 16777619);
@@ -2941,6 +2951,12 @@ function getDrawableSource(element: ColorGradingMediaElement): TexImageSource | 
   return isDrawableSource(element) ? element : null;
 }
 
+/**
+ * @ensures implies(value === "center", result === 0.5)
+ * @ensures implies(axis === "x" && value === "left", result === 0) && implies(axis === "x" && value === "right", result === 1)
+ * @ensures implies(axis === "y" && value === "top", result === 0) && implies(axis === "y" && value === "bottom", result === 1)
+ * @ensures implies(axis === "x" && value === "top", result === null) && implies(axis === "y" && value === "left", result === null)
+ */
 function parseObjectPositionPart(value: string, axis: "x" | "y"): number | null {
   const lower = value.toLowerCase();
   if (lower === "center") return 0.5;
@@ -3037,6 +3053,10 @@ function ensureParentPosition(entry: ColorGradingEntry, parent: HTMLElement): vo
   parent.style.position = "relative";
 }
 
+/**
+ * @requires Number.isFinite(primary) && Number.isFinite(fallback)
+ * @ensures 0 <= result
+ */
 function resolvedLayoutSize(primary: number, fallback: number): number {
   return Math.max(0, Math.round(primary > 0 ? primary : fallback));
 }
@@ -3603,6 +3623,10 @@ function gradeUsesEffectTime(grading: ResolvedHfColorGrading): boolean {
   );
 }
 
+/**
+ * @ensures (result === null) === (lut === null)
+ * @ensures implies(lut !== null && result !== null, result[0] === lut.src && Object.is(result[1], lut.size))
+ */
 function lutKeyPart(
   lut: RuntimeLutTexture | null,
 ): readonly [string, number, number, number] | null {

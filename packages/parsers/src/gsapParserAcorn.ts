@@ -838,6 +838,10 @@ function timelineRootSource(ref: TimelineRef, script: string): string {
   return ref.kind === "identifier" ? ref.name : script.slice(ref.node.start, ref.node.end);
 }
 
+/**
+ * @ensures implies(s === "a-1", result === "a-1")
+ * @ensures implies(s === "", result === "")
+ */
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -1552,6 +1556,11 @@ function staggerAmount(raw: unknown): number | undefined {
   }
 }
 
+/**
+ * @ensures implies(prop === "opacity" || prop === "scale" || prop === "scaleX" || prop === "scaleY", result === 1)
+ * @ensures implies(prop === "x" || prop === "y" || prop === "rotation", result === 0)
+ * @ensures result === 0 || result === 1
+ */
 function restValue(prop: string): number {
   return prop === "opacity" || prop.startsWith("scale") ? 1 : 0;
 }
@@ -1606,6 +1615,10 @@ function annotateStaggeredCollections(anims: Omit<GsapAnimation, "id">[]): void 
 
 const STRICT_NUMBER_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 
+/**
+ * @ensures result === null || Number.isFinite(result)
+ * @ensures implies(raw === "" || raw === "1s" || raw === "intro", result === null)
+ */
 function parseStrictNumber(raw: string): number | null {
   const trimmed = raw.trim();
   if (!STRICT_NUMBER_RE.test(trimmed)) return null;
@@ -1613,6 +1626,7 @@ function parseStrictNumber(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** @ensures implies(rest === "", Object.is(result, anchor)) */
 function parseAnchorOffset(rest: string, anchor: number): number | null {
   if (rest === "") return anchor;
   if (rest.startsWith("+=")) {
@@ -1627,6 +1641,11 @@ function parseAnchorOffset(rest: string, anchor: number): number | null {
   return n !== null ? anchor + n : null;
 }
 
+/**
+ * @ensures implies(pos === "" || pos === " ", Object.is(result, cursor))
+ * @ensures implies(pos === "<", Object.is(result, prevStart)) && implies(pos === ">", Object.is(result, prevEnd))
+ * @ensures implies(pos === "intro", result === null)
+ */
 function resolvePositionString(
   pos: string,
   cursor: number,

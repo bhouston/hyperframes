@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 const FONT_SIZE_KEYWORD =
   /^(?:xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i;
 const FONT_SIZE_VALUE =
@@ -41,20 +42,34 @@ function tokens(value: string): Token[] {
   }));
 }
 
+/**
+ * @ensures implies(text === "12px" || text === "1.5em" || text === "large" || text === "80%", result)
+ * @ensures implies(text === "" || text === "Arial" || text === "bold" || text === "400", !result)
+ */
 const isSize = (text: string) => FONT_SIZE_KEYWORD.test(text) || FONT_SIZE_VALUE.test(text);
 
-/** Index of the first family token after the size at `at`, skipping a `/ line-height` in any spacing. */
-function familyStart(list: Token[], at: number): number {
+/**
+ * Index of the first family token after the size at `at`, skipping a `/ line-height` in any spacing.
+ * @requires 0 <= at && at < list.length
+ * @ensures at < result && result <= at + 3
+ */
+function familyStart(list: Token[], at: int): int {
   const size = list[at]!;
   const slash = size.masked.indexOf("/");
   if (slash >= 0) return slash === size.masked.length - 1 ? at + 2 : at + 1;
-  const next = list[at + 1]?.masked;
+  if (at + 1 >= list.length) return at + 1;
+  const next = list[at + 1]!.masked;
   if (next === "/") return at + 3;
-  return next?.startsWith("/") ? at + 2 : at + 1;
+  return next.startsWith("/") ? at + 2 : at + 1;
 }
 
-const carriesLineHeight = (list: Token[], at: number) =>
-  list[at]!.masked.includes("/") || (list[at + 1]?.masked.startsWith("/") ?? false);
+/**
+ * @requires 0 <= at && at < list.length
+ * @ensures implies(list[at].masked.includes("/"), result)
+ * @ensures implies(at === list.length - 1 && !list[at].masked.includes("/"), !result)
+ */
+const carriesLineHeight = (list: Token[], at: int): boolean =>
+  list[at]!.masked.includes("/") || (at + 1 < list.length && list[at + 1]!.masked.startsWith("/"));
 
 interface FontShorthandFamilies {
   families: string;
@@ -62,11 +77,20 @@ interface FontShorthandFamilies {
   certain: boolean;
 }
 
+/**
+ * @ensures implies(!masked.includes("/"), result === text)
+ * @ensures text.startsWith(result)
+ */
 const headOf = ({ text, masked }: Token) =>
   masked.includes("/") ? text.slice(0, masked.indexOf("/")) : text;
 
-function findSize(list: Token[]): { at: number; unsure: boolean } {
+/** @ensures -1 <= result.at && result.at < list.length */
+function findSize(list: Token[]): { at: int; unsure: boolean } {
   let unsure = false;
+  /**
+   * @invariant 0 <= i && i <= list.length
+   * @decreases list.length - i
+   */
   for (let i = 0; i < list.length; i++) {
     const head = headOf(list[i]!);
     const isVar = CUSTOM_PROPERTY.test(head);
@@ -76,8 +100,18 @@ function findSize(list: Token[]): { at: number; unsure: boolean } {
   return { at: -1, unsure };
 }
 
-function lastLeadingVar(list: Token[]): number {
-  let last = -1;
+/**
+ * @ensures result === -1 || (0 <= result && result < list.length - 1 && CUSTOM_PROPERTY.test(list[result].text))
+ * @ensures itIsTheLast: list.every((token, index) => index <= result || index >= list.length - 1 || !CUSTOM_PROPERTY.test(token.text))
+ */
+function lastLeadingVar(list: Token[]): int {
+  let last: int = -1;
+  /**
+   * @invariant 0 <= i && -1 <= last && (last < i) && (i === 0 || i <= list.length - 1)
+   * @invariant last === -1 || CUSTOM_PROPERTY.test(list[last].text)
+   * @invariant list.every((token, index) => index <= last || index >= i || !CUSTOM_PROPERTY.test(token.text))
+   * @decreases list.length - i
+   */
   for (let i = 0; i < list.length - 1; i++) if (CUSTOM_PROPERTY.test(list[i]!.text)) last = i;
   return last;
 }

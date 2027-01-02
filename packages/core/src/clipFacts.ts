@@ -27,9 +27,17 @@ export interface ClipFact {
   role: string | null;
 }
 
+/**
+ * @ensures implies(a.start === b.start && a.trackIndex === b.trackIndex && Number.isFinite(a.start) && Number.isFinite(a.trackIndex), result === 0)
+ * @ensures implies(a.start < b.start && Number.isFinite(a.start) && Number.isFinite(b.start), result < 0)
+ */
 export const byStart = (a: ClipFact, b: ClipFact) =>
   a.start - b.start || a.trackIndex - b.trackIndex;
 
+/**
+ * @ensures implies(n >= 0, result >= 0) && implies(n <= 0, result <= 0)
+ * @ensures implies(n === 0 || n === 1 || n === 0.5, result === n)
+ */
 const roundTo3 = (n: number) => Math.round(n * 1000) / 1000;
 
 const num = (n: number) => String(roundTo3(n));
@@ -101,11 +109,19 @@ export interface LaneClip {
   transitionLabel?: string | null;
 }
 
+/**
+ * @ensures (result === 0) === (a.key === b.key)
+ * @ensures implies(a.key < b.key, result === -1) && implies(a.key > b.key, result === 1)
+ */
 const byKey = (a: LaneClip, b: LaneClip) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 type Labelled = { transitionLabel?: string | null };
 
-/** Two clips that one transition joins: they may overlap on one lane. */
+/**
+ * Two clips that one transition joins: they may overlap on one lane.
+ * @ensures implies(result, a.transitionLabel === b.transitionLabel)
+ * @ensures implies(a.transitionLabel === undefined || a.transitionLabel === null || a.transitionLabel === "", !result)
+ */
 export const isTransitionPair = (a: Labelled, b: Labelled) =>
   Boolean(a.transitionLabel && a.transitionLabel === b.transitionLabel);
 

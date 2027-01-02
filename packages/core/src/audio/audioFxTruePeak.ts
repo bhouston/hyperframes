@@ -19,11 +19,16 @@ const TRUE_PEAK_DETECTOR_DELAY = 16;
 const KERNEL_HALF = TRUE_PEAK_OVERSAMPLE * TRUE_PEAK_DETECTOR_DELAY;
 const BRANCH_TAPS = 2 * TRUE_PEAK_DETECTOR_DELAY + 1;
 
+/** @ensures implies(!Number.isNaN(lookaheadMs * sampleRate), result >= 1) */
 function truePeakLookaheadSamples(lookaheadMs: number, sampleRate: number): number {
   return Math.max(1, Math.round((lookaheadMs * sampleRate) / 1000));
 }
 
-/** Samples between a sample entering the limiter and leaving it. */
+/**
+ * Samples between a sample entering the limiter and leaving it.
+ * @requires 0 <= lookaheadMs && lookaheadMs <= 1e6 && 0 <= sampleRate && sampleRate <= 1e6
+ * @ensures result >= 1
+ */
 export function truePeakLatencySamples(lookaheadMs: number, sampleRate: number): number {
   return truePeakLookaheadSamples(lookaheadMs, sampleRate) + TRUE_PEAK_DETECTOR_DELAY;
 }

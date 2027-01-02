@@ -90,6 +90,7 @@ function staysFull(
   return pictures.some((picture) => !away.some((inner) => inner.contains(picture)));
 }
 
+/** @ensures Object.is(result, start + duration) */
 const endOf = ({ start, duration }: Timed) => start + duration;
 
 interface Edit {

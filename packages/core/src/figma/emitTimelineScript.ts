@@ -1,9 +1,14 @@
 import type { GsapTween, TimelineSpec } from "./types";
 
+/** @ensures quoted: result.length >= 2 && result.startsWith('"') && result.endsWith('"') */
 function lit(value: string): string {
   return JSON.stringify(value);
 }
 
+/**
+ * @ensures implies(value >= 0, result >= 0) && implies(value <= 0, result <= 0)
+ * @ensures implies(value === 0 || value === 1, result === value)
+ */
 function num(value: number): number {
   return Math.round(value * 1e6) / 1e6;
 }

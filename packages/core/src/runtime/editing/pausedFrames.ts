@@ -57,7 +57,9 @@ export type PausedFrameReply =
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Object.prototype.toString.call(value) === "[object Object]";
+/** @ensures result === (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) */
 const isId = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
@@ -71,10 +73,15 @@ function parseParams(value: unknown): Record<string, string> | null {
   return valid ? (Object.fromEntries(entries) as Record<string, string>) : null;
 }
 
+/** @ensures result === (value === "drag" || value === "commit") */
 function isSeekMode(value: unknown): value is "drag" | "commit" {
   return value === "drag" || value === "commit";
 }
 
+/**
+ * @ensures implies(result, typeof value === "number" && Number.isSafeInteger(value) && value >= 1)
+ * @ensures implies(value === 1, result) && implies(value === 0 || value === 1.5, !result)
+ */
 function isMaxWidth(value: unknown): value is number {
   return (
     typeof value === "number" &&

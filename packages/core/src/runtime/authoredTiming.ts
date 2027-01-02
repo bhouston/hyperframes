@@ -18,6 +18,11 @@ export interface AuthoredTimingWindow {
   end: number | null;
 }
 
+/**
+ * @ensures result === null || Number.isFinite(result)
+ * @ensures implies(value === null || value === undefined || value === "", result === null)
+ * @ensures implies(typeof value === "number" && Number.isFinite(value), result === value)
+ */
 function finiteNumber(value: AuthoredTimingValue): number | null {
   if (value == null) return null;
   if (typeof value === "string" && value.trim() === "") return null;

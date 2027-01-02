@@ -636,6 +636,10 @@ function blockEnd(tokens: ReturnType<typeof tokenize>): number | undefined {
   }
 }
 
+/**
+ * @ensures implies(type !== "at-word", result === "style")
+ * @ensures implies(type === "at-word" && value === "@font-face", result === "face") && implies(type === "at-word" && value === "@media", result === "group")
+ */
 function blockKind(type: string, value: string) {
   if (type !== "at-word") return "style";
   return value.toLowerCase() === "@font-face" ? "face" : "group";
@@ -740,6 +744,7 @@ function extractRequestedFontFamilies(
   return requested;
 }
 
+/** @ensures (result === "collection") === src.startsWith("data:font/collection;") */
 export function fontFormatHint(src: string): "collection" | "woff2" {
   return src.startsWith("data:font/collection;") ? "collection" : "woff2";
 }
@@ -749,6 +754,7 @@ const BUNDLED_SUBSET_UNICODE_RANGE =
   "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, " +
   "U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
 
+/** @ensures implies(unicodeRange === undefined, !result) && implies(unicodeRange === BUNDLED_SUBSET_UNICODE_RANGE, result) */
 function isBundledSubsetRange(unicodeRange: string | undefined): boolean {
   const normalize = (range: string) => range.toLowerCase().replace(/\s+/g, "");
   return (
@@ -757,6 +763,7 @@ function isBundledSubsetRange(unicodeRange: string | undefined): boolean {
   );
 }
 
+/** @ensures result.startsWith("@font-face {") && result.endsWith("}") */
 function buildFontFaceRule(
   familyName: string,
   src: string,
@@ -786,12 +793,14 @@ function buildFontFaceRule(
  * Without `text=` the response is ordered weight-major, subset-minor, so those
  * faces are not adjacent — group by source rather than scanning neighbours.
  * Insertion order keeps the emitted CSS deterministic.
+ * @ensures implies(weight === "bold", result === "bold")
  */
 function normalizeWeightKey(weight: string): string {
   const numeric = Number(weight);
   return Number.isFinite(numeric) ? String(numeric) : weight.trim().toLowerCase();
 }
 
+/** @ensures result.endsWith(style) && result.includes(":") */
 function coverageKey(weight: string, style: string): string {
   return `${normalizeWeightKey(weight)}:${style}`;
 }
@@ -1077,6 +1086,7 @@ function fontFaceRuleFamily(rule: AtRule): string | undefined {
   return family;
 }
 
+/** @ensures implies(media === null || media === "" || media === "all", result) && implies(media === "print" || media === "screen", !result) */
 function isUnconditionalMedia(media: string | null): boolean {
   const normalized = (media ?? "").trim().toLowerCase();
   return normalized === "" || normalized === "all";
@@ -1580,6 +1590,7 @@ function fontFetchError(
     : new FontFetchError(familyName, url, message, errorCause);
 }
 
+/** @ensures implies(200 <= status && status <= 404, !result) && implies(status === 429 || status >= 500, result) */
 function isRetryableFontFetchStatus(status: number): boolean {
   return status === 408 || status === 425 || status === 429 || status >= 500;
 }
@@ -1968,6 +1979,7 @@ function pageNamedThisFile(familyName: string, options: InternalFontFetchOptions
   return options.authoredStylesheets.has(normalizeFamilyName(familyName.replace(/\+/g, " ")));
 }
 
+/** @ensures implies(block === "", result === undefined) */
 function declaredFaceFamily(block: string): string | undefined {
   const found = /font-family:\s*['"]([^'"]+)['"]/i.exec(block);
   return found?.[1];
@@ -2637,6 +2649,10 @@ function extractGoogleFontsText(html: string): PageText | undefined {
   );
 }
 
+/**
+ * @requires configured === undefined
+ * @ensures result.maxAttempts >= 1 && result.attemptTimeoutMs >= 1 && result.maxElapsedMs >= 1 && result.baseDelayMs >= 0
+ */
 function resolveFontFetchRetryPolicy(
   configured: Partial<FontFetchRetryPolicy> | undefined,
 ): FontFetchRetryPolicy {

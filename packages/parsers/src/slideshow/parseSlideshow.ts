@@ -71,14 +71,20 @@ function isOptionalNumberArray(v: unknown): boolean {
   return v === undefined || (Array.isArray(v) && v.every((n) => typeof n === "number"));
 }
 
+/**
+ * @ensures implies(v === undefined || v === 1, result) && implies(v === null || typeof v === "string", !result)
+ * @ensures implies(typeof v === "number", result === Number.isFinite(v))
+ */
 function isOptionalFiniteNumber(v: unknown): v is number | undefined {
   return v === undefined || (typeof v === "number" && Number.isFinite(v));
 }
 
+/** @ensures result === (v === undefined || v === true || v === false) */
 function isOptionalBoolean(v: unknown): v is boolean | undefined {
   return v === undefined || typeof v === "boolean";
 }
 
+/** @ensures result === (typeof v === "object" && v !== null && !Array.isArray(v)) */
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
@@ -139,6 +145,10 @@ function isManifest(v: unknown): v is SlideshowManifest {
   return true;
 }
 
+/**
+ * @ensures implies(sceneId === "a" && missing === "startTime", result === 'slide "a" sets endTime but startTime cannot be resolved (no scene "a")')
+ * @ensures namesTheScene: result.startsWith('slide "' + sceneId + '" sets ')
+ */
 function missingBoundError(sceneId: string, missing: "startTime" | "endTime"): string {
   const present = missing === "startTime" ? "endTime" : "startTime";
   return `slide "${sceneId}" sets ${present} but ${missing} cannot be resolved (no scene "${sceneId}")`;

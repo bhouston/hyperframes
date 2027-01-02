@@ -153,6 +153,7 @@ function escapeCssIdentifier(value: string): string {
   return escaped;
 }
 
+/** @ensures implies(value === "", result === "") && implies(value === "a", result === "a") */
 export function escapeCssString(value: string): string {
   return value
     .replace(/\\/g, "\\\\")

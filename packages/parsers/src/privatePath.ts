@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 import { realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
@@ -26,8 +27,18 @@ export function projectPathSegments(relPath: string): string[] {
     .map((segment) => withoutTrailingDotsOrSpaces(segment.split(":", 1)[0] ?? ""));
 }
 
+/**
+ * @ensures segment.startsWith(result)
+ * @ensures !result.endsWith(".") && !result.endsWith(" ")
+ * @ensures implies(!segment.endsWith(".") && !segment.endsWith(" "), result === segment)
+ */
 function withoutTrailingDotsOrSpaces(segment: string): string {
-  let end = segment.length;
+  let end: int = segment.length;
+  /**
+   * @invariant 0 <= end && end <= segment.length
+   * @invariant implies(!segment.endsWith(".") && !segment.endsWith(" "), end === segment.length)
+   * @decreases end
+   */
   while (end > 0 && (segment[end - 1] === "." || segment[end - 1] === " ")) end--;
   return segment.slice(0, end);
 }
@@ -68,7 +79,8 @@ export const CREDENTIAL_FOLDERS: readonly string[] = [
   ".local/share/keyrings",
 ];
 const toolFolders = [".claude", ".codex", ".cursor", ".agents", ".gemini", ".vscode", ".idea"];
-const alternatives = (names: string[]) =>
+/** @ensures implies(names.length === 0, result === "") */
+const alternatives = (names: string[]): string =>
   names.map((name) => name.replaceAll(".", "\\.")).join("|");
 const keyOrStore = String.raw`id_(?:rsa|dsa|ecdsa|ed25519)[^/]*|[^/]*\.(?:pem|key|p12|pfx|p8|ppk|jks|keystore|kdbx|tfstate(?:\.backup)?|tfvars(?:\.json)?)`;
 // The sync path contract's folders, versioned with the server: widen them only in a new policy version.

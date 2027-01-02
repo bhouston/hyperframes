@@ -66,6 +66,7 @@ export interface HfAudioFxPreset {
   nodes: readonly HfAudioFxPresetNode[];
 }
 
+/** @ensures result.id === id && result.family === family && result.label === label && result.description === description */
 const preset = (
   id: string,
   family: HfAudioFxPresetFamily,
@@ -78,6 +79,7 @@ const preset = (
  * A 24 dB/oct skirt is two of these stacked: `poles` tops out at 2 (12 dB/oct)
  * because a BiquadFilterNode is two-pole and that is the honest maximum for one
  * node. The telephone band wants the steeper slope, so it pays for two.
+ * @ensures twoTwoPoleFilters: result.length === 2
  */
 const steep = (
   type: "highpass" | "lowpass",
@@ -472,10 +474,19 @@ export function applyAudioFxPreset(
   return { ...chain, nodes: [...before, ...made, ...after] };
 }
 
-/** Every preset whose nodes are still present, for the rack's group braces. */
+/**
+ * Every preset whose nodes are still present, for the rack's group braces.
+ * @ensures result.length <= chain.nodes.length
+ * @ensures result.every((id) => id !== "")
+ */
 export function activeAudioFxPresetIds(chain: HfAudioFxChain): string[] {
   const seen: string[] = [];
-  for (const node of chain.nodes) {
+  /**
+   * @invariant 0 <= i && i <= chain.nodes.length && seen.length <= i && seen.every((id) => id !== "")
+   * @decreases chain.nodes.length - i
+   */
+  for (let i = 0; i < chain.nodes.length; i++) {
+    const node = chain.nodes[i]!;
     if (node.fromPreset && !seen.includes(node.fromPreset)) seen.push(node.fromPreset);
   }
   return seen;

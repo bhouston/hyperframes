@@ -10,6 +10,7 @@ export function hyperframesOwnerArgs(source: NodeJS.ProcessEnv = process.env): s
   return owner && /^[\w.-]{1,64}$/.test(owner) ? [`${HYPERFRAMES_OWNER_ARG}=${owner}`] : [];
 }
 
+/** @ensures implies(arg === "" || arg === "--headless", !result) */
 const isOwnerArg = (arg: string) => arg.startsWith(`${HYPERFRAMES_OWNER_ARG}=`);
 
 export function withHyperframesBrowserMarker(

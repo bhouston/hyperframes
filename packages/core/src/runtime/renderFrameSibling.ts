@@ -37,7 +37,10 @@ export function readMediaRenderId(media: Pick<Element, "getAttribute" | "id">): 
 export const RENDER_FRAME_ID_PREFIX = "__render_frame_";
 export const RENDER_FRAME_ID_SUFFIX = "__";
 
-/** The id of the render-frame `<img>` paired with a given render id. */
+/**
+ * The id of the render-frame `<img>` paired with a given render id.
+ * @ensures result.includes(renderId) && result.endsWith("__")
+ */
 export function renderFrameIdForRenderId(renderId: string): string {
   return `${RENDER_FRAME_ID_PREFIX}${renderId}${RENDER_FRAME_ID_SUFFIX}`;
 }

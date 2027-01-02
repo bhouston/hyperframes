@@ -18,7 +18,7 @@ export function installAcceleratedCanvasTracker(): void {
   const key = "__hfAcceleratedCanvases";
   const known: unknown = Reflect.get(window, key);
   const seen = known instanceof WeakSet ? known : new WeakSet<object>();
-  if (seen !== known) Object.defineProperty(window, key, { value: seen });
+  if (seen !== known) Object.defineProperty(window, "__hfAcceleratedCanvases", { value: seen });
   const accelerated = ["webgl", "webgl2", "experimental-webgl", "webgpu"];
   const wrap = (
     name: string,

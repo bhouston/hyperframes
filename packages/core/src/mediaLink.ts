@@ -150,14 +150,25 @@ export function readSyncTiming(el: AttributeReader): SyncTiming | null {
   return resolveSyncTiming({ ...timing, duration: duration ?? 0 }, readElementRateSpec(el));
 }
 
+/**
+ * @ensures result > 0
+ * @ensures implies(timing.playbackRate > 0, result === timing.playbackRate)
+ */
 const rateOf = (timing: SyncTiming) => (timing.playbackRate > 0 ? timing.playbackRate : 1);
 
-/** Where source time zero lands on the timeline: `start − mediaStart / rate`. */
+/**
+ * Where source time zero lands on the timeline: `start − mediaStart / rate`.
+ * @ensures implies(timing.mediaStart === 0 && Number.isFinite(timing.start) && timing.playbackRate === 1, result === timing.start)
+ */
 export function sourceZeroTime(timing: SyncTiming): number {
   return timing.start - timing.mediaStart / rateOf(timing);
 }
 
-/** Frames `clip` sits from `partner`, positive when late. Requires one shared speed. */
+/**
+ * Frames `clip` sits from `partner`, positive when late. Requires one shared speed.
+ * @ensures implies(clip === null || partner === null, result === null)
+ * @ensures noNegativeZero: !Object.is(result, -0)
+ */
 export function syncOffsetFrames(
   clip: SyncTiming | null,
   partner: SyncTiming | null,
@@ -179,13 +190,19 @@ export function formatSyncOffset(frames: number, fps: number): string {
   return `${sign}${seconds}:${rest}`;
 }
 
-/** Move into Sync: the start that puts `clip` back on `partner`, or null before zero. */
+/**
+ * Move into Sync: the start that puts `clip` back on `partner`, or null before zero.
+ * @ensures neverBeforeZero: result === null || result >= 0
+ */
 export function moveIntoSyncStart(clip: SyncTiming, partner: SyncTiming): number | null {
   const start = clip.start - (sourceZeroTime(clip) - sourceZeroTime(partner));
   return start >= -SYNC_TOLERANCE_S ? Math.max(0, start) : null;
 }
 
-/** Slip into Sync: the media start that syncs `clip` in place, or null before the file's start. */
+/**
+ * Slip into Sync: the media start that syncs `clip` in place, or null before the file's start.
+ * @ensures neverBeforeTheFile: result === null || result >= 0
+ */
 export function slipIntoSyncMediaStart(clip: SyncTiming, partner: SyncTiming): number | null {
   const mediaStart = (clip.start - sourceZeroTime(partner)) * rateOf(clip);
   return mediaStart >= -SYNC_TOLERANCE_S ? Math.max(0, mediaStart) : null;
@@ -197,6 +214,10 @@ interface PairableElement extends AttributeReader {
   ownerDocument: Document;
 }
 
+/**
+ * @requires 0 <= a.start && a.start <= 1e9 && 0 <= a.duration && a.duration <= 1e9 && 0 <= b.start && b.start <= 1e9 && 0 <= b.duration && b.duration <= 1e9
+ * @ensures implies(a.start === b.start && a.duration === 0, result <= 0)
+ */
 function sharedSeconds(a: LinkTiming, b: LinkTiming): number {
   return Math.min(a.start + a.duration, b.start + b.duration) - Math.max(a.start, b.start);
 }

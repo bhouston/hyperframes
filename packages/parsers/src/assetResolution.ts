@@ -33,6 +33,10 @@ interface PathModuleLike {
  * `@hyperframes/parsers/asset-resolution` subpath.
  */
 
+/**
+ * @ensures implies(url === "HTTPS://a.b/c.png" || url === "data:,a" || url === "//a.b" || url === "#a", result)
+ * @ensures implies(url === "" || url === "a.png" || url === "/a.png" || url === "file:///a.png", !result)
+ */
 export function isRemoteOrInlineUrl(url: string): boolean {
   return /^(https?:|data:|blob:|\/\/|#)/i.test(url);
 }

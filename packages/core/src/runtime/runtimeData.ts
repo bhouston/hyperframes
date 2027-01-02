@@ -15,6 +15,10 @@ let reportError: RuntimeDataErrorReporter = () => undefined;
 let reportApplied: RuntimeDataAppliedReporter = () => undefined;
 let localRequestId = 0;
 
+/**
+ * @ensures implies(channel === "a" || channel === "live-data", result)
+ * @ensures implies(channel === "" || channel === "A" || channel === "1a" || channel === "-a", !result)
+ */
 function validChannel(channel: string): boolean {
   return /^[a-z][a-z0-9-]{0,63}$/.test(channel);
 }

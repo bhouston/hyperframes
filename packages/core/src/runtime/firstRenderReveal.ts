@@ -16,6 +16,10 @@ type Child = RuntimeTimelineChildLike & {
 };
 
 const plain = (child: Child) => (child.timeScale?.() ?? 1) === 1 && (child.repeat?.() ?? 0) === 0;
+/**
+ * @ensures implies(time >= 0, result >= 0) && implies(time <= 0, result <= 0)
+ * @ensures implies(time === 0 || time === 1, result === time)
+ */
 export const roundGsapTime = (time: number) => Math.round(time * 1e7) / 1e7;
 const startOf = (child: Child, offset: number) =>
   roundGsapTime(offset + (child.startTime?.() ?? 0));

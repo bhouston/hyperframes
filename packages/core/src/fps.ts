@@ -6,6 +6,7 @@ export interface Fps {
 
 export type FpsInput = number | Fps;
 
+/** @ensures implies(typeof input === "number", result.den === 1) */
 export function toFps(input: FpsInput): Fps {
   if (typeof input === "number") {
     return { num: input, den: 1 };
@@ -47,6 +48,10 @@ export type FpsParseResult =
 type FpsFailure = Extract<FpsParseResult, { ok: false }>["reason"];
 const fail = (reason: FpsFailure): FpsParseResult => ({ ok: false, reason });
 
+/**
+ * @ensures implies(num <= 0, !result.ok)
+ * @ensures implies(den === 1 && (num === 24 || num === 30 || num === 60), result.ok)
+ */
 function rangedFps(num: number, den: number): FpsParseResult {
   if (num <= 0) return fail("non-positive");
   const decimal = num / den;
@@ -54,6 +59,10 @@ function rangedFps(num: number, den: number): FpsParseResult {
   return { ok: true, value: { num, den } };
 }
 
+/**
+ * @ensures implies(Number.isNaN(input) || input === Infinity || input === 29.97 || input === 0, !result.ok)
+ * @ensures implies(input === 24 || input === 60, result.ok)
+ */
 function numericFps(input: number): FpsParseResult {
   if (!Number.isFinite(input)) return fail("not-a-number");
   if (!Number.isInteger(input)) return fail("ambiguous-decimal");

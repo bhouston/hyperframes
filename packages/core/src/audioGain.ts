@@ -37,6 +37,10 @@ export function clipGain(volume: number, tweened: boolean): number {
   return tweened ? 1 : clampAudioGain(volume);
 }
 
+/**
+ * @ensures 0 <= result && result <= 1
+ * @ensures implies(0 <= value && value <= 1, result === value)
+ */
 export function clampNativeMediaVolume(value: number): number {
   if (!Number.isFinite(value)) return 1;
   return Math.max(0, Math.min(1, value));

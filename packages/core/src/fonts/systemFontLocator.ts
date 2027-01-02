@@ -109,6 +109,7 @@ function normalizeName(name: string): string {
     .toLowerCase();
 }
 
+/** @ensures implies(ext === ".woff2" || ext === "woff2", result === "woff2") && implies(ext === ".otf", result === "otf") && implies(ext === ".ttc", result === "ttc") && implies(ext === ".ttf" || ext === "", result === "ttf") */
 function extensionToFormat(ext: string): FontFileFormat {
   const lower = ext.toLowerCase().replace(/^\./, "");
   if (lower === "woff2") return "woff2";
@@ -144,6 +145,7 @@ export function toFamilyName(fileName: string): string | null {
   return family.length >= 2 ? family : null;
 }
 
+/** @ensures implies(fileName === "a.ttc" || fileName === "A.TTC", result) && implies(fileName === "" || fileName === "a.ttf" || fileName === "ttc", !result) */
 const isCollectionOfFaces = (fileName: string) => /\.ttc$/i.test(fileName);
 
 function familyAndLongerNamesOf(fileName: string): { family: string; longer: string[] } {
@@ -230,6 +232,12 @@ interface FontCandidate {
   namedByFamily: boolean;
 }
 
+/**
+ * @requires 1 <= weight && weight <= 1000
+ * @ensures exactIsBest: (result === 0) === (weight === 400)
+ * @ensures implies(400 <= weight && weight <= 500, result <= 100)
+ * @ensures implies(weight > 500, result > 2000)
+ */
 function cssMatchRankFor400(weight: number): number {
   if (weight >= 400 && weight <= 500) return weight - 400;
   return weight < 400 ? 1000 + (400 - weight) : 2000 + weight;

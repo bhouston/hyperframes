@@ -40,6 +40,7 @@ const CURVE_POINTS_PER_SEC = 100;
 const MIN_CURVE_POINTS = 8;
 const MAX_CURVE_POINTS = 4096;
 
+/** @ensures Object.is(result, v) */
 const identity = (v: number): number => v;
 
 interface Op {
@@ -58,6 +59,8 @@ interface Op {
  * writes when a bend is dragged. Testing only the exponent read every dragged
  * bend as straight and played it as a linear ramp — the lane drew one shape and
  * the ear got another.
+ * @ensures implies(result, scale === "linear")
+ * @ensures implies(point.viaX !== undefined && point.viaY !== undefined, !result)
  */
 function isStraight(
   point: Pick<HfAutomationPoint, "curve" | "viaX" | "viaY">,
@@ -67,6 +70,7 @@ function isStraight(
   return !isBentSegment(point) && scale === "linear" && !map;
 }
 
+/** @ensures implies(!Number.isNaN(duration), MIN_CURVE_POINTS <= result && result <= MAX_CURVE_POINTS) */
 function curvePointCount(duration: number): number {
   const wanted = Math.ceil(duration * CURVE_POINTS_PER_SEC);
   return Math.min(MAX_CURVE_POINTS, Math.max(MIN_CURVE_POINTS, wanted));
@@ -227,7 +231,11 @@ export function scheduleChainAutomation(
   return scheduled;
 }
 
-/** The track's volume lane, if it has one. */
+/**
+ * The track's volume lane, if it has one.
+ * @ensures result === null || result.target === "volume"
+ * @ensures implies(automation.lanes.length === 0, result === null)
+ */
 export function volumeLane(automation: HfAutomation): HfAutomationLane | null {
   return automation.lanes.find((lane) => lane.target === VOLUME_TARGET) ?? null;
 }

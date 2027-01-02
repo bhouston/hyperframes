@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /**
  * Shared low-level scanner: walk a CSS selector and replace whole-token
  * `#id` occurrences that sit outside quotes and attribute-selector brackets.
@@ -22,29 +23,47 @@
  * `escapeCssIdentifier`, the inverse operation.
  */
 
-/** Unescaped name code points: `[A-Za-z0-9_-]` plus any non-ASCII. */
+/**
+ * Unescaped name code points: `[A-Za-z0-9_-]` plus any non-ASCII.
+ * @ensures implies(char === undefined || char === "" || char === " " || char === "#" || char === ".", !result)
+ * @ensures implies(char === "a" || char === "-" || char === "_" || char === "9" || char === "é", result)
+ */
 function isNameChar(char: string | undefined): char is string {
   if (!char) return false;
   return /[\w-]/.test(char) || char.charCodeAt(0) >= 0x80;
 }
 
-/** CSS whitespace as defined by CSS Syntax Level 3 (`\r\n` handled by the caller). */
+/**
+ * CSS whitespace as defined by CSS Syntax Level 3 (`\r\n` handled by the caller).
+ * @ensures implies(char === undefined || char === "" || char === "a", !result)
+ * @ensures implies(char === " " || char === "\t" || char === "\n" || char === "\r" || char === "\f", result)
+ */
 function isCssWhitespace(char: string | undefined): boolean {
   return char === " " || char === "\t" || char === "\n" || char === "\r" || char === "\f";
 }
 
 const HEX_ESCAPE_RE = /^[0-9a-fA-F]{1,6}/;
 
-/** Out-of-range and surrogate code points decode to U+FFFD, as the spec requires. */
+/**
+ * Out-of-range and surrogate code points decode to U+FFFD, as the spec requires.
+ * @requires 0 <= codePoint && Number.isInteger(codePoint)
+ * @ensures validCodePoint: 0 < result && result <= 0x10ffff && !(0xd800 <= result && result <= 0xdfff)
+ * @ensures result === codePoint || result === 0xfffd
+ */
 function sanitizeCodePoint(codePoint: number): number {
   const isSurrogate = codePoint >= 0xd800 && codePoint <= 0xdfff;
   return codePoint === 0 || codePoint > 0x10ffff || isSurrogate ? 0xfffd : codePoint;
 }
 
-/** A hex escape swallows ONE following whitespace; `\r\n` counts as one. */
-function skipEscapeWhitespace(text: string, index: number): number {
-  if (text[index] === "\r" && text[index + 1] === "\n") return index + 2;
-  return isCssWhitespace(text[index]) ? index + 1 : index;
+/**
+ * A hex escape swallows ONE following whitespace; `\r\n` counts as one.
+ * @requires 0 <= index && index <= text.length
+ * @ensures index <= result && result <= index + 2 && result <= text.length
+ * @ensures implies(index < text.length && text.charAt(index) === "a", result === index)
+ */
+function skipEscapeWhitespace(text: string, index: int): int {
+  if (text.charAt(index) === "\r" && text.charAt(index + 1) === "\n") return index + 2;
+  return isCssWhitespace(text.charAt(index)) ? index + 1 : index;
 }
 
 /**
@@ -74,8 +93,17 @@ function startsCssIdentifier(text: string, start: number): boolean {
   return isStart(text[start]) || escape(start);
 }
 
-function skipCssComments(text: string, start: number): number {
-  let index = start;
+/**
+ * @requires 0 <= start && start <= text.length
+ * @ensures start <= result && result <= text.length
+ * @ensures noCommentLeft: !text.startsWith("/*", result)
+ */
+function skipCssComments(text: string, start: int): int {
+  let index: int = start;
+  /**
+   * @invariant start <= index && index <= text.length
+   * @decreases text.length - index
+   */
   while (text.startsWith("/*", index)) {
     const end = text.indexOf("*/", index + 2);
     index = end < 0 ? text.length : end + 2;
@@ -83,9 +111,17 @@ function skipCssComments(text: string, start: number): number {
   return index;
 }
 
-function skipCssTrivia(text: string, start: number): number {
-  let index = skipCssComments(text, start);
-  while (isCssWhitespace(text[index])) index = skipCssComments(text, index + 1);
+/**
+ * @requires 0 <= start && start <= text.length
+ * @ensures start <= result && result <= text.length
+ */
+function skipCssTrivia(text: string, start: int): int {
+  let index: int = skipCssComments(text, start);
+  /**
+   * @invariant start <= index && index <= text.length
+   * @decreases text.length - index
+   */
+  while (isCssWhitespace(text.charAt(index))) index = skipCssComments(text, index + 1);
   return index;
 }
 
@@ -119,11 +155,17 @@ export function decodeCssIdentifierAt(
 
 const CODE_UNIT_HYPHEN = 0x2d;
 
+/** @ensures result === (codeUnit >= 48 && codeUnit <= 57) */
 function isDigitCodeUnit(codeUnit: number): boolean {
   return codeUnit >= 0x30 && codeUnit <= 0x39;
 }
 
-/** Code units `CSS.escape` copies through verbatim: `[A-Za-z0-9_-]` and non-ASCII. */
+/**
+ * Code units `CSS.escape` copies through verbatim: `[A-Za-z0-9_-]` and non-ASCII.
+ * @ensures implies(codeUnit >= 128, result)
+ * @ensures implies(codeUnit === 45 || codeUnit === 95 || codeUnit === 48 || codeUnit === 65 || codeUnit === 122, result)
+ * @ensures implies(codeUnit < 45 || codeUnit === 58 || codeUnit === 92, !result)
+ */
 function isPlainNameCodeUnit(codeUnit: number): boolean {
   return (
     codeUnit >= 0x80 ||
@@ -137,7 +179,12 @@ function isPlainNameCodeUnit(codeUnit: number): boolean {
 
 /** Code units `CSS.escape` writes as a hex escape: control characters, and a
  *  digit in a position where it would otherwise start a number. */
-function needsHexEscape(value: string, index: number): boolean {
+/**
+ * @requires 0 <= index && index < value.length
+ * @ensures implies(index === 0 && value.charCodeAt(0) === 48, result)
+ * @ensures implies(index >= 2 && value.charCodeAt(index) >= 32 && value.charCodeAt(index) !== 127, !result)
+ */
+function needsHexEscape(value: string, index: int): boolean {
   const codeUnit = value.charCodeAt(index);
   if ((codeUnit >= 0x01 && codeUnit <= 0x1f) || codeUnit === 0x7f) return true;
   if (!isDigitCodeUnit(codeUnit)) return false;
@@ -368,13 +415,23 @@ export function escapeCssAttributeValue(value: string): string {
 
 type AttributeNamespace = { kind: "any" } | { kind: "none" } | { kind: "named"; prefix: string };
 
+/**
+ * @ensures implies(wildcard, result.kind === "any")
+ * @ensures implies(!wildcard && prefix === undefined, result.kind === "none")
+ * @ensures implies(!wildcard && prefix !== undefined, result.kind === "named")
+ */
 function attributeNamespace(wildcard: boolean, prefix: string | undefined): AttributeNamespace {
   if (wildcard) return { kind: "any" };
   return prefix === undefined ? { kind: "none" } : { kind: "named", prefix };
 }
 
-function isNamespaceSeparator(text: string, offset: number): boolean {
-  return text[offset] === "|" && text[offset + 1] !== "=";
+/**
+ * @requires 0 <= offset && offset <= text.length
+ * @ensures implies(result, text.charAt(offset) === "|" && text.charAt(offset + 1) !== "=")
+ * @ensures implies(offset === text.length, !result)
+ */
+function isNamespaceSeparator(text: string, offset: int): boolean {
+  return text.charAt(offset) === "|" && text.charAt(offset + 1) !== "=";
 }
 
 function readQualifiedAttributeName(text: string, start: number) {

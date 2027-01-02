@@ -24,7 +24,9 @@ const isRecord = (value: unknown): value is Fields =>
   Object.prototype.toString.call(value) === "[object Object]";
 const keysAre = (value: unknown, keys: string): value is Fields =>
   isRecord(value) && Object.keys(value).sort().join() === keys;
+/** @ensures result === (typeof value === "number" && Number.isFinite(value)) */
 const finite = (value: unknown): value is number => Number.isFinite(value);
+/** @ensures result === (value === null || (typeof value === "number" && Number.isFinite(value))) */
 const finiteOrNull = (value: unknown) => value === null || finite(value);
 
 export function parseWatchGeometry(params: unknown): WatchGeometryParams | null {
@@ -47,6 +49,10 @@ const isSource = (value: unknown) =>
     finite(value.height) &&
     finiteOrNull(value.declaredWidth) &&
     finiteOrNull(value.declaredHeight));
+/**
+ * @ensures implies(value === null || value === "none", result)
+ * @ensures implies(value === undefined || typeof value === "number", !result)
+ */
 const isClipPath = (value: unknown) =>
   value === null || (typeof value === "string" && value.length <= MAX_ELEMENT_VALUE);
 const isLayout = (value: unknown) =>

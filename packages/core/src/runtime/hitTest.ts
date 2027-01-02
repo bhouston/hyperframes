@@ -140,6 +140,10 @@ function parseObjectPosition(
   };
 }
 
+/**
+ * @ensures implies(!Number.isNaN(v) && min <= max, min <= result && result <= max)
+ * @ensures implies(min <= v && v <= max, Object.is(result, v))
+ */
 function clamp(v: number, min: number, max: number): number {
   return v < min ? min : v > max ? max : v;
 }

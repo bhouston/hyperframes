@@ -6,6 +6,7 @@ export { MAX_COMPOSITION_HTML_BYTES, MAX_EXPANDED_COMPOSITION_BYTES };
 
 const COMPOSITION_TOO_LARGE = "COMPOSITION_TOO_LARGE" as const;
 
+/** @ensures result.endsWith(" MB") */
 const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
 const quotedForTerminalAndLogs = (file: string) => `"${terminalText(file)}"`;

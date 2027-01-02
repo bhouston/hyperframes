@@ -344,6 +344,11 @@ function applyStatus(
   });
 }
 
+/**
+ * @ensures implies(value.length < 2, result === value)
+ * @ensures implies(!value.startsWith("\"") && !value.startsWith("'"), result === value)
+ * @ensures implies(value === "\"a\"" || value === "'a'", result === "a")
+ */
 function stripQuotes(value: string): string {
   if (value.length >= 2) {
     const first = value[0];

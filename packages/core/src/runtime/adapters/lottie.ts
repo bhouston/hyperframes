@@ -178,13 +178,25 @@ function lottieElement(anim: unknown): unknown {
   return isLottieWebAnimation(anim) ? anim.wrapper : (anim as DotLottiePlayer).canvas;
 }
 
-/** `frame` wrapped into [0, total); a float hair under a whole cycle is the next cycle's first frame. */
+/**
+ * `frame` wrapped into [0, total); a float hair under a whole cycle is the next cycle's first frame.
+ * @requires 0 <= frame && frame < Infinity && 0 < total && total < Infinity
+ * @ensures insideTheFile: 0 <= result && result < total
+ * @ensures implies(frame < total && total - frame >= 1e-6, Object.is(result, frame))
+ * @ensures implies(frame === total, result === 0)
+ */
 function wrapFrame(frame: number, total: number): number {
   const wrapped = frame % total;
   return total - wrapped < 1e-6 ? 0 : wrapped;
 }
 
-/** A finite, positive number in seconds derived from a frame count + rate, or null. */
+/**
+ * A finite, positive number in seconds derived from a frame count + rate, or null.
+ * @ensures positiveOrNull: result === null || result >= 0
+ * @ensures implies(totalFrames === undefined || frameRate === undefined, result === null)
+ * @ensures implies(totalFrames !== undefined && totalFrames <= 0, result === null)
+ * @ensures implies(totalFrames === 60 && frameRate === 30, result === 2)
+ */
 function finiteFramesToSeconds(
   totalFrames: number | undefined,
   frameRate: number | undefined,

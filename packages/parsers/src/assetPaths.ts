@@ -21,7 +21,12 @@ export const PATH_ATTRS = ["src", "href"] as const;
 
 const URL_SCHEME_OF_TWO_OR_MORE_CHARS_RE = /^[a-z][a-z0-9+.-]+:/i;
 
-/** Returns true for URLs/prefixes that should never be rewritten. */
+/**
+ * Returns true for URLs/prefixes that should never be rewritten.
+ * @ensures implies(val === "" || val === "https://a.b/c.png" || val === "/a.png" || val === "#a" || val === "data:,a" || val === "mailto:a", result)
+ * @ensures plainNamesAreRelative: implies(val === "a.png" || val === "../a.png" || val === "./a.png" || val === "assets/a.png", !result)
+ * @ensures implies(val.startsWith("/") || val.startsWith("#"), result)
+ */
 export function isNonRelativeUrl(val: string): boolean {
   return (
     !val ||

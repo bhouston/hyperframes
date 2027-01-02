@@ -86,9 +86,14 @@ export class FontDiagCollector {
   }
 }
 
+/**
+ * @ensures implies(attempt.assets.diskCacheHit === 0 && attempt.assets.fetchedOk === 0, result === 0)
+ * @ensures Object.is(result, attempt.assets.diskCacheHit + attempt.assets.fetchedOk)
+ */
 const usableFiles = (attempt: FontAttemptDiag): number =>
   attempt.assets.diskCacheHit + attempt.assets.fetchedOk;
 
+/** @ensures implies(cssStatus === null, result) && implies(cssStatus !== null, (cssStatus >= 200 && cssStatus < 300) === !result || Number.isNaN(cssStatus)) */
 const lookupFailed = ({ cssStatus }: FontAttemptDiag): boolean =>
   cssStatus === null || cssStatus < 200 || cssStatus >= 300;
 

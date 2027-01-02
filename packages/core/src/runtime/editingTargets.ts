@@ -22,6 +22,10 @@ const FULL_BLEED_RATIO = 0.95;
 // A full-bleed video or image is itself what the user clicks, so media stays pickable.
 const FULL_BLEED_SELECTABLE_MEDIA_TAGS = new Set(["video", "img", "canvas", "svg"]);
 
+/**
+ * @ensures implies(viewport.width <= 1 || viewport.height <= 1, !result)
+ * @ensures implies(elRect.width === 1920 && elRect.height === 1080 && viewport.width === 1920 && viewport.height === 1080, result)
+ */
 export function coversComposition(
   elRect: { width: number; height: number },
   viewport: EditingViewport,

@@ -112,8 +112,13 @@ const isFields = (value: unknown): value is Fields =>
   Object.prototype.toString.call(value) === "[object Object]";
 const onlyKeys = (value: Fields, allowed: readonly string[]) =>
   Object.keys(value).every((key) => allowed.includes(key));
+/**
+ * @ensures implies(result, typeof value === "string" && value !== "")
+ * @ensures implies(value === "a", result)
+ */
 const isKey = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= MAX_KEY;
+/** @ensures result === (typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= max) */
 const isFiniteIn = (value: unknown, max: number): value is number =>
   typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= max;
 const list = (value: unknown, max: number): unknown[] | null =>
@@ -257,6 +262,10 @@ const parseFrameDraw = (entry: unknown) => {
   return draw && { key: entry.key, draw };
 };
 
+/**
+ * @ensures implies(value === undefined || value === 0, result)
+ * @ensures implies(value === null || value === Infinity || typeof value === "string", !result)
+ */
 const isExpiry = (value: unknown): value is number | undefined =>
   value === undefined || isFiniteIn(value, Number.MAX_SAFE_INTEGER);
 

@@ -9,6 +9,10 @@ export {
   isAudibleVideoElement,
 } from "./audibleMediaSelector.js";
 
+/**
+ * @ensures plainVideoDoesNot: implies((fields.volume === undefined || fields.volume === null || fields.volume <= 1) && !fields.fxChain && !fields.automation && !fields.audioGroup && !fields.masterChain, !result)
+ * @ensures louderThanTheElementAllows: implies(typeof fields.volume === "number" && fields.volume > 1, result)
+ */
 export function audibleVideoNeedsWebAudio(fields: {
   volume?: number | null;
   fxChain?: string | null;

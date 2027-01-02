@@ -93,6 +93,8 @@ const PATH_ATTRS = ["src", "href"] as const;
  * URLs, protocol-relative, data:, hash fragments, root-relative. Mirrors
  * the compiler's `isNonRelativeUrl` so server-side bundling and client-side
  * runtime rewrite use the same rules.
+ * @ensures implies(value === "" || value.startsWith("/") || value.startsWith("#") || value.startsWith("data:"), result)
+ * @ensures implies(value.startsWith("./") || value.startsWith("../"), !result)
  */
 function isNonRelativeRuntimeUrl(value: string): boolean {
   return (

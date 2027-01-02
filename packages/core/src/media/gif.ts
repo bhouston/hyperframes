@@ -11,6 +11,7 @@ export interface AnimatedGifMetadata {
 
 const BROWSER_MIN_DELAY_CENTISECONDS = 10;
 
+/** @ensures implies(delay <= 1, result === BROWSER_MIN_DELAY_CENTISECONDS) && implies(delay > 1, result === delay) */
 function normalizeDelayCentiseconds(delay: number): number {
   // Chrome clamps GIF frame delays <= 1cs to 10cs (100ms); mirror browser playback timing.
   if (delay <= 1) return BROWSER_MIN_DELAY_CENTISECONDS;
@@ -26,6 +27,11 @@ function readAscii(bytes: Uint8Array, start: number, length: number): string {
   return value;
 }
 
+/**
+ * @requires 0 <= offset && offset <= 1e9 && Number.isInteger(offset)
+ * @ensures (result === null) === (offset + 1 >= bytes.length)
+ * @ensures result === null || (0 <= result && result <= 65535)
+ */
 function readU16LE(bytes: Uint8Array, offset: number): number | null {
   if (offset + 1 >= bytes.length) return null;
   return (bytes[offset] ?? 0) | ((bytes[offset + 1] ?? 0) << 8);
@@ -198,6 +204,10 @@ function frameLayouts(bytes: Uint8Array): GifFrameLayout[] | null {
   return parseAnimatedGifMetadata(bytes, (frame) => frames.push(frame)) === null ? null : frames;
 }
 
+/**
+ * @ensures implies(frame.controlPackedOffset === null, result === null)
+ * @ensures result === null || (0 <= result && result <= 28)
+ */
 function disposalOf(bytes: Uint8Array, frame: GifFrameLayout): number | null {
   return frame.controlPackedOffset === null
     ? null

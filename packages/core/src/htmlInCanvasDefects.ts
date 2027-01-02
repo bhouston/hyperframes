@@ -26,6 +26,7 @@ interface Defect {
   detect: (root: HTMLElement, env: DefectEnv) => boolean;
 }
 
+/** @ensures result === env.backface */
 const hasHidden3dFace = (_root: HTMLElement, env: DefectEnv): boolean => env.backface;
 
 // The whole document: a render's shader-transition canvas sits in <body>, preview's in the root.

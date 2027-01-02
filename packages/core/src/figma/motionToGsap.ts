@@ -13,11 +13,14 @@ import type {
  * (0 = play once). Infinity clamps to 0 — a single play — because a
  * deterministic render needs a finite timeline; composition-duration-aware
  * loop counts are a later milestone (spec §6 motion notes).
+ * @ensures wholeAndFinite: result >= 0 && Number.isInteger(result)
+ * @ensures implies(repeat === undefined || repeat === Infinity || !(repeat > 0), result === 0) && implies(repeat === 2, result === 2)
  */
 function clampRepeat(repeat: number | undefined): number {
   return repeat !== undefined && Number.isFinite(repeat) && repeat > 0 ? Math.floor(repeat) : 0;
 }
 
+/** @ensures result.startsWith("figma-") && result !== "figma-" */
 function deriveId(selector: string): string {
   const base = selector.replace(/^[#.]/, "").replace(/[^A-Za-z0-9_-]/g, "-");
   return `figma-${base.length > 0 ? base : "timeline"}`;

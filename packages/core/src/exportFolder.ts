@@ -117,6 +117,7 @@ export function recordExport(folder: string, format: FolderFormat) {
   writeFileSync(join(dir, RECORD), record(dir, format, readdirSync(dir)), { flag: "wx" });
 }
 
+/** @ensures result === (format === "png-sequence" || format === "hls") */
 function isFolderFormat(format: string): format is FolderFormat {
   return format === "png-sequence" || format === "hls";
 }

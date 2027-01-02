@@ -8,6 +8,7 @@ export interface ImportMap {
   scopes?: Record<string, SpecifierMap>;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null && !Array.isArray(value)) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

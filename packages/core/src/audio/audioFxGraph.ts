@@ -97,9 +97,13 @@ export interface FxNodeHandle {
  */
 type Builder = (ctx: BaseAudioContext, p: HfAudioFxParamValues, elapsed: number) => FxNodeHandle;
 
+/** @ensures implies(typeof v === "number", Object.is(result, v)) && implies(v === undefined, result === 0) */
 const n = (v: number | string | undefined): number => (typeof v === "number" ? v : Number(v ?? 0));
 
-/** Milliseconds on the knob, seconds on the AudioParam. */
+/**
+ * Milliseconds on the knob, seconds on the AudioParam.
+ * @ensures implies(v === 1000, result === 1) && implies(v >= 0, result >= 0)
+ */
 const msToSec = (v: number): number => v / 1000;
 
 /**
@@ -280,14 +284,26 @@ function workletBuilder(processor: string, resettable = false): Builder {
 /** Curves matching asoftclip's shapes, sampled once per parameter change. */
 const CURVES: Record<string, (x: number) => number> = {
   tanh: Math.tanh,
-  atan: (x) => (2 / Math.PI) * Math.atan((Math.PI / 2) * x),
-  cubic: (x) => (Math.abs(x) >= 1 ? Math.sign(x) : x - x ** 3 / 3),
-  exp: (x) => Math.sign(x) * (1 - Math.exp(-Math.abs(x))),
-  alg: (x) => x / Math.sqrt(1 + x * x),
-  quintic: (x) => (Math.abs(x) >= 1 ? Math.sign(x) : x - x ** 5 / 5),
-  sin: (x) => (Math.abs(x) >= 1 ? Math.sign(x) : Math.sin((Math.PI / 2) * x)),
-  erf: (x) => Math.tanh(1.20211 * x),
-  hard: (x) => Math.max(-1, Math.min(1, x)),
+  atan: (x: number) => (2 / Math.PI) * Math.atan((Math.PI / 2) * x),
+  cubic: (x: number) => (Math.abs(x) >= 1 ? Math.sign(x) : x - x ** 3 / 3),
+  /**
+   * @requires Number.isFinite(x)
+   * @ensures -1 <= result && result <= 1
+   */
+  exp: (x: number) => Math.sign(x) * (1 - Math.exp(-Math.abs(x))),
+  /**
+   * @requires Math.abs(x) <= 1e6
+   * @ensures implies(x >= 0, result >= 0) && implies(x <= 0, result <= 0)
+   */
+  alg: (x: number) => x / Math.sqrt(1 + x * x),
+  quintic: (x: number) => (Math.abs(x) >= 1 ? Math.sign(x) : x - x ** 5 / 5),
+  sin: (x: number) => (Math.abs(x) >= 1 ? Math.sign(x) : Math.sin((Math.PI / 2) * x)),
+  erf: (x: number) => Math.tanh(1.20211 * x),
+  /**
+   * @ensures implies(!Number.isNaN(x), -1 <= result && result <= 1)
+   * @ensures implies(-1 <= x && x <= 1, result === x)
+   */
+  hard: (x: number) => Math.max(-1, Math.min(1, x)),
 };
 
 const waveshaper: Builder = (ctx, p) => {

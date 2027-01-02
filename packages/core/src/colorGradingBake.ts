@@ -34,24 +34,58 @@ type Rgb = [number, number, number];
 const LUMA_WEIGHTS: Rgb = [0.2126, 0.7152, 0.0722];
 const CURVE_MAX_INDEX = HF_COLOR_CURVE_LUT_SIZE - 1;
 
+/**
+ * @requires 0 <= c[0] && c[0] <= 1 && 0 <= c[1] && c[1] <= 1 && 0 <= c[2] && c[2] <= 1
+ * @ensures result >= 0
+ * @ensures implies(c[0] === 0 && c[1] === 0 && c[2] === 0, result === 0)
+ */
 const luma = (c: Rgb): number =>
   c[0] * LUMA_WEIGHTS[0] + c[1] * LUMA_WEIGHTS[1] + c[2] * LUMA_WEIGHTS[2];
+/**
+ * @requires min <= max
+ * @ensures implies(!Number.isNaN(value), min <= result && result <= max)
+ * @ensures implies(min <= value && value <= max, result === value)
+ */
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
+/**
+ * @requires !Number.isNaN(c[0]) && !Number.isNaN(c[1]) && !Number.isNaN(c[2])
+ * @ensures 0 <= result[0] && result[0] <= 1 && 0 <= result[1] && result[1] <= 1 && 0 <= result[2] && result[2] <= 1
+ */
 const clampRgb = (c: Rgb): Rgb => [clamp(c[0], 0, 1), clamp(c[1], 0, 1), clamp(c[2], 0, 1)];
+/**
+ * @ensures implies(value === 0 || value === 1 || value === 7, result === 0)
+ * @ensures implies(value === 0.5 || value === -0.5, result === 0.5)
+ */
 const fract = (value: number): number => value - Math.floor(value);
 const mod = (value: number, divisor: number): number =>
   value - divisor * Math.floor(value / divisor);
+/**
+ * @requires Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 1e9 && Math.abs(b) <= 1e9
+ * @ensures implies(t === 0, result === a)
+ */
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+/**
+ * @requires Math.abs(a[0]) <= 1e9 && Math.abs(a[1]) <= 1e9 && Math.abs(a[2]) <= 1e9 && Math.abs(b[0]) <= 1e9 && Math.abs(b[1]) <= 1e9 && Math.abs(b[2]) <= 1e9
+ * @ensures implies(t === 0, result[0] === a[0] && result[1] === a[1] && result[2] === a[2])
+ */
 const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
   mix(a[0], b[0], t),
   mix(a[1], b[1], t),
   mix(a[2], b[2], t),
 ];
+/**
+ * @requires Number.isFinite(value) && Math.abs(edge0) <= 1e6 && Math.abs(edge1) <= 1e6 && edge0 < edge1
+ * @ensures implies(value === edge0, result === 0)
+ */
 const smoothstep = (edge0: number, edge1: number, value: number): number => {
   const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
   return t * t * (3 - 2 * t);
 };
+/**
+ * @requires Math.abs(base) <= 1e9 && Math.abs(c[0]) <= 1e9 && Math.abs(c[1]) <= 1e9 && Math.abs(c[2]) <= 1e9
+ * @ensures implies(amount === 0, result[0] === base && result[1] === base && result[2] === base)
+ */
 const towardLuma = (c: Rgb, base: number, amount: number): Rgb => [
   mix(base, c[0], amount),
   mix(base, c[1], amount),
@@ -67,10 +101,16 @@ const texel = (value: number): number => unitFloatToByte(Math.fround(value)) / 2
 /** The runtime's encoding of a signed value into an 8-bit channel. */
 const signedUnit = (value: number, range: number): number =>
   Math.min(1, Math.max(1 / 255, (value * (127 / range) + 128) / 255));
+/** @ensures implies(value === 1, result === 1) */
 const decodeSigned = (value: number): number => (value * 255 - 128) / 127;
 const signedTexel = (value: number, range: number): number =>
   decodeSigned(texel(signedUnit(value, range)));
 
+/**
+ * @requires 0 <= c[0] && c[0] <= 1 && 0 <= c[1] && c[1] <= 1 && 0 <= c[2] && c[2] <= 1
+ * @ensures valueIsTheMaximum: result[2] === Math.max(c[0], c[1], c[2])
+ * @ensures greyHasNoHue: implies(c[0] === c[1] && c[1] === c[2], result[0] === 0 && result[1] === 0)
+ */
 function rgbToHsv(c: Rgb): Rgb {
   const maximum = Math.max(c[0], c[1], c[2]);
   const minimum = Math.min(c[0], c[1], c[2]);

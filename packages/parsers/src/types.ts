@@ -124,6 +124,8 @@ export function normalizeResolutionFlag(input: string | undefined): CanvasResolu
  * follow-up pass after HTML parse) to pick the right preset via
  * `suggestMatchingPreset` — see `adaptAspectAgnosticResolution` in the
  * compile stage (`@hyperframes/producer`) for the canonical remap.
+ * @ensures implies(input === undefined || input === "" || input === "landscape" || input === "1080p-portrait", !result)
+ * @ensures implies(input === "1080p" || input === "4k" || input === "hd" || input === "uhd", result)
  */
 export function isAspectAgnosticResolutionAlias(input: string | undefined): boolean {
   if (!input) return false;

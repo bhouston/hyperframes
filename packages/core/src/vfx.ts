@@ -505,6 +505,11 @@ export function normalizeVfxParams(
  *  and all pass `Number.isFinite`, so a raw value of that shape must be
  *  treated as missing rather than coerced to 0 — 0 is a legal value for most
  *  of these knobs, so nothing downstream could otherwise tell. */
+/**
+ * @ensures result === undefined || Number.isFinite(result)
+ * @ensures implies(raw === undefined || raw === null || raw === "" || typeof raw === "boolean", result === undefined)
+ * @ensures implies(typeof raw === "number" && Number.isFinite(raw), result === raw)
+ */
 function coerceFiniteNumber(raw: unknown): number | undefined {
   const n =
     typeof raw === "number"
@@ -520,14 +525,21 @@ function normalizeEnumParam(p: HfVfxEnumParam, raw: unknown): number {
   return n !== undefined && p.options.some((o) => o.value === n) ? n : p.default;
 }
 
+/** @ensures implies(typeof raw === "boolean", result === raw) && implies(typeof raw !== "boolean", result === p.default) */
 function normalizeBoolParam(p: HfVfxBoolParam, raw: unknown): boolean {
   return typeof raw === "boolean" ? raw : p.default;
 }
 
+/** @ensures implies(typeof raw === "string", result === raw) && implies(typeof raw !== "string", result === "") */
 function normalizeRefParam(raw: unknown): string {
   return typeof raw === "string" ? raw : "";
 }
 
+/**
+ * @requires p.min <= p.max
+ * @ensures implies(raw === undefined || raw === null || raw === "", Object.is(result, p.default))
+ * @ensures staysInRange: implies(typeof raw === "number" && Number.isFinite(raw), p.min <= result && result <= p.max)
+ */
 function normalizeNumberParam(p: HfVfxNumberParam, raw: unknown): number {
   const n = coerceFiniteNumber(raw);
   return n !== undefined ? Math.min(p.max, Math.max(p.min, n)) : p.default;
@@ -613,6 +625,7 @@ interface RawVfxNode {
   params?: unknown;
 }
 
+/** @ensures result === (typeof v === "object" && v !== null) */
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }

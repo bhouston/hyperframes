@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /**
  * Runtime diagnostic helpers for best-effort operations.
  *
@@ -109,10 +110,18 @@ function isCompositionFrame(frame: string): boolean {
   );
 }
 
+/**
+ * @ensures implies(frame.includes("://"), result)
+ * @ensures implies(frame === "", !result)
+ */
 export function hasFrameLocation(frame: string): boolean {
   if (frame.includes("://")) return true;
-  const end = frame.endsWith(")") ? frame.length - 1 : frame.length;
-  let i = end - 1;
+  const end: int = frame.endsWith(")") ? frame.length - 1 : frame.length;
+  let i: int = end - 1;
+  /**
+   * @invariant -1 <= i && i <= end - 1
+   * @decreases i + 1
+   */
   while (i >= 0 && frame.charCodeAt(i) >= 48 && frame.charCodeAt(i) <= 57) i--;
   return i < end - 1 && i >= 0 && frame.charCodeAt(i) === 58;
 }

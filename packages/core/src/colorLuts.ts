@@ -32,8 +32,16 @@ const DEFAULT_DOMAIN_MIN: CubeLutVec3 = [0, 0, 0];
 const DEFAULT_DOMAIN_MAX: CubeLutVec3 = [1, 1, 1];
 export const DEFAULT_MAX_CUBE_LUT_SIZE = 65;
 
+/**
+ * @ensures line.startsWith(result)
+ * @ensures implies(!line.includes("#"), result === line)
+ */
 function stripComment(line: string): string {
   let inQuote = false;
+  /**
+   * @invariant 0 <= i && i <= line.length
+   * @decreases line.length - i
+   */
   for (let i = 0; i < line.length; i++) {
     const char = line[i];
     if (char === '"') inQuote = !inQuote;
@@ -80,6 +88,7 @@ function validateDomain(domainMin: CubeLutVec3, domainMax: CubeLutVec3): void {
   }
 }
 
+/** @ensures implies(line === "" || line === "LUT_3D_SIZE 2", result === null) */
 function parseTitle(line: string): string | null {
   const quoted = /^TITLE\s+"([^"]*)"\s*$/i.exec(line);
   if (quoted) return quoted[1] ?? null;
@@ -87,6 +96,7 @@ function parseTitle(line: string): string | null {
   return bare ? (bare[1] ?? "").trim() || null : null;
 }
 
+/** @ensures implies(token === "0.5" || token === "-1" || token === "+.5" || token === "3", result) && implies(token === "" || token === "TITLE" || token === "-" || token === ".", !result) */
 function isNumericDataLine(token: string): boolean {
   return /^[+-]?(?:\d|\.\d)/.test(token);
 }
@@ -194,11 +204,16 @@ export function parseCubeLut(input: string, options: ParseCubeLutOptions = {}): 
   };
 }
 
+/**
+ * @ensures 0 <= result && result <= 1
+ * @ensures implies(0 <= value && value <= 1, result === value)
+ */
 function clampUnit(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(1, Math.max(0, value));
 }
 
+/** @ensures implies(value === 0, result === 0) */
 export function unitFloatToByte(value: number): number {
   return Math.round(clampUnit(value) * 255);
 }

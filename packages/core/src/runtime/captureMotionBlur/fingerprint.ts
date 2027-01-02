@@ -11,8 +11,13 @@ import { CONTENT_NODE_LIMIT, holdsFixedChild, pseudoBox, viewportBox, within } f
 const NODE_LIMIT = 4096;
 const SCROLL_SLACK = 1;
 
+/** @ensures result === (value === undefined || value === "" || value === "none") */
 const isNone = (value: string | undefined): boolean => !value || value === "none";
 
+/**
+ * @ensures implies(result, scroll > client && (overflow === "auto" || overflow === "scroll"))
+ * @ensures implies(overflow === "hidden" || overflow === "visible", !result)
+ */
 function scrolls(overflow: string, scroll: number, client: number): boolean {
   return (overflow === "auto" || overflow === "scroll") && scroll > client + SCROLL_SLACK;
 }

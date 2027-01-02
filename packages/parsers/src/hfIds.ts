@@ -1,3 +1,4 @@
+import type { int } from "@verifyscript/core";
 /**
  * Stable hf- element id minting (R1). Node-safe (linkedom only, not browser DOM).
  *
@@ -31,7 +32,18 @@ export function ensureHfIds(html: string): string {
 const isFragment = (html: string) =>
   !/^(?:<!doctype|<html[\s>/])/i.test(html.replace(/^(?:\s|<!--(?:>|->|[\s\S]*?-->))*/, ""));
 
+/**
+ * @ensures implies(html === "", result)
+ * @ensures implies(html.length > 0 && html.charCodeAt(0) > 127, !result)
+ * @ensures implies(html.length > 0 && html.charCodeAt(html.length - 1) > 127, !result)
+ */
 function isPureAscii(html: string): boolean {
+  /**
+   * @invariant 0 <= i && i <= html.length
+   * @invariant implies(i > 0, html.charCodeAt(0) <= 127)
+   * @invariant implies(i === html.length && i > 0, html.charCodeAt(html.length - 1) <= 127)
+   * @decreases html.length - i
+   */
   for (let i = 0; i < html.length; i++) {
     if (html.charCodeAt(i) > 127) return false;
   }
@@ -131,22 +143,40 @@ const IMPLIED = new Set(["html", "head", "body", "tbody"]);
 
 type StartTag = { name: string; nameEnd: number; bracket: number };
 
+/**
+ * @ensures implies(code === 65 || code === 90 || code === 97 || code === 122, result)
+ * @ensures implies(code < 65 || code > 122 || (code > 90 && code < 97), !result)
+ */
 function isAsciiLetter(code: number): boolean {
   return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
 }
 
+/** @ensures result === (code === 32 || (code >= 9 && code <= 13)) */
 function isAsciiRegexSpace(code: number): boolean {
   return code === 32 || (code >= 9 && code <= 13);
 }
 
+/**
+ * @ensures implies((code >= 65 && code <= 90) || (code >= 97 && code <= 122), !result)
+ * @ensures implies(code === 47 || code === 62 || code === 32 || code === 10, result)
+ */
 function isTagNameTerminator(code: number): boolean {
   return isAsciiRegexSpace(code) || code === 47 || code === 62;
 }
 
-function scanTagNameEnd(html: string, lt: number): number {
+/**
+ * @requires 0 <= lt && lt < html.length
+ * @ensures result === -1 || (lt + 2 <= result && result <= html.length && result <= lt + 128)
+ * @ensures nameStartsWithALetter: implies(lt + 1 < html.length && html.charAt(lt + 1) === "/", result === -1)
+ */
+function scanTagNameEnd(html: string, lt: int): int {
   const limit = Math.min(html.length, lt + 128);
   if (lt + 1 >= limit || !isAsciiLetter(html.charCodeAt(lt + 1))) return -1;
-  let end = lt + 2;
+  let end: int = lt + 2;
+  /**
+   * @invariant lt + 2 <= end && end <= limit && limit <= html.length && limit <= lt + 128
+   * @decreases limit - end
+   */
   while (end < limit && !isTagNameTerminator(html.charCodeAt(end))) end++;
   return end;
 }
@@ -184,14 +214,26 @@ function rawTextEnd(html: string, tag: string, from: number): number {
   return endTag.exec(html)?.index ?? -1;
 }
 
-function nextTagAfter(html: string, lt: number): number {
+/**
+ * @requires 0 <= lt && lt < html.length
+ * @ensures result === -1 || (result > lt && result < html.length)
+ */
+function nextTagAfter(html: string, lt: int): int {
   const comment = html.startsWith("<!--", lt);
   const end = comment ? html.indexOf("-->", lt + 4) : html.indexOf(">", lt);
   return end < 0 ? -1 : html.indexOf("<", end + 1);
 }
 
-function closingBracket(html: string, from: number): number {
+/**
+ * @requires 0 <= from && from <= html.length
+ * @ensures result === -1 || (from <= result && result < html.length && html.charAt(result) === ">")
+ */
+function closingBracket(html: string, from: int): int {
   let quote = "";
+  /**
+   * @invariant from <= i && i <= html.length
+   * @decreases html.length - i
+   */
   for (let i = from; i < html.length; i++) {
     const c = html[i];
     if (quote) quote = c === quote ? "" : quote;

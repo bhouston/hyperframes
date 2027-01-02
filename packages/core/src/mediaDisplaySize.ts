@@ -6,7 +6,12 @@ export interface MediaDisplayFacts {
   rotation?: number;
 }
 
-/** The size a browser lays a video file out at: narrow pixels make it taller, wide ones wider, then it turns. */
+/**
+ * The size a browser lays a video file out at: narrow pixels make it taller, wide ones wider, then it turns.
+ * @requires facts.sampleAspectRatio === undefined && Number.isFinite(facts.width) && Number.isFinite(facts.height)
+ * @ensures implies(facts.rotation === undefined || facts.rotation === 0 || facts.rotation === 180, result.width === facts.width && result.height === facts.height)
+ * @ensures sidewaysSwapsTheSides: implies(facts.rotation === 90, result.width === facts.height && result.height === facts.width)
+ */
 export function naturalVideoSize(facts: MediaDisplayFacts): { width: number; height: number } {
   const ratio = facts.sampleAspectRatio ?? 1;
   const width = ratio > 1 ? Math.round(facts.width * ratio) : facts.width;

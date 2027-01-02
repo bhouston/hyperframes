@@ -120,6 +120,7 @@ const SFX_NAME =
 // substring match is already the intent (`music` inside `bgmusic` is fine).
 const NOT_WORD = "(?<![a-z0-9])";
 const NOT_WORD_END = "(?![a-z0-9])";
+/** @ensures result.length === NOT_WORD.length + term.length + NOT_WORD_END.length && result.includes(term) */
 const wordish = (term: string): string => `${NOT_WORD}${term}${NOT_WORD_END}`;
 
 /** A bed, which is the thing being carved rather than the thing carving it. */

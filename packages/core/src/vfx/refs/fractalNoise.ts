@@ -30,7 +30,12 @@ export function fractalNoiseHashUnit(ix: number, iy: number, seed: number): numb
   return h / divisor;
 }
 
-/** Noise Type picks the interpolation curve: Block, Linear, Soft Linear, Spline. */
+/**
+ * Noise Type picks the interpolation curve: Block, Linear, Soft Linear, Spline.
+ * @requires 0 <= f && f <= 1
+ * @ensures implies(noiseType < 1.5, result === 0) && implies(1.5 <= noiseType && noiseType < 2.5, Object.is(result, f))
+ * @ensures endpointsStay: implies(f === 0, result === 0)
+ */
 function fade(f: number, noiseType: number): number {
   if (noiseType < 1.5) return 0;
   if (noiseType < 2.5) return f;
@@ -38,6 +43,10 @@ function fade(f: number, noiseType: number): number {
   return f * f * f * (f * (f * 6 - 15) + 10);
 }
 
+/**
+ * @requires Math.abs(a) <= 1e9 && Math.abs(b) <= 1e9
+ * @ensures implies(w === 0, result === a) && implies(a === 0 && w === 1, result === b)
+ */
 function mix(a: number, b: number, w: number): number {
   return a + (b - a) * w;
 }

@@ -72,7 +72,12 @@ export function defaultLadder<Input>(
   return providers.filter((p) => p.capabilities.includes(capability)).map((p) => p.id);
 }
 
-/** Why a provider may not be used at this quality, or null when it may. */
+/**
+ * Why a provider may not be used at this quality, or null when it may.
+ * @ensures implies(quality === "fast", (result === null) === (provider.signal === true))
+ * @ensures implies(quality === "local", (result === null) === provider.local)
+ * @ensures implies(quality !== "fast" && quality !== "local", result === null)
+ */
 export function exclusion<Input>(
   provider: AudioAnalysisProvider<Input>,
   quality: AnalysisQuality,
@@ -111,8 +116,16 @@ async function blocked<Input>(
   return null;
 }
 
-/** One line naming the providers above `answered` that could not answer, and why; null when none was passed over. */
-function passedOver(capability: AudioCapability, steps: LadderStep[], answered: string | null) {
+/**
+ * One line naming the providers above `answered` that could not answer, and why; null when none was passed over.
+ * @ensures implies(steps.length === 0, result === null)
+ * @ensures result === null || result.startsWith(capability)
+ */
+function passedOver(
+  capability: AudioCapability,
+  steps: LadderStep[],
+  answered: string | null,
+): string | null {
   const skipped = steps.filter((s) => s.outcome === "unavailable" || s.outcome === "failed");
   if (!skipped.length) return null;
   const why = skipped

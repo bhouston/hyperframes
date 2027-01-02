@@ -24,6 +24,10 @@ const CUSTOM_CUBIC_PATH = new RegExp(
   "i",
 );
 
+/**
+ * @ensures implies(t === 0, result === 0 || Number.isNaN(result))
+ * @ensures implies(t === 1 && Number.isFinite(point1) && Number.isFinite(point2), result === 1)
+ */
 function cubicCoordinate(t: number, point1: number, point2: number): number {
   const inverse = 1 - t;
   return 3 * inverse * inverse * t * point1 + 3 * inverse * t * t * point2 + t * t * t;

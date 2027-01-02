@@ -86,6 +86,10 @@ export interface HfAudioFxDef {
   web: string;
 }
 
+/**
+ * @ensures result.key === key && Object.is(result.min, min) && Object.is(result.max, max) && Object.is(result.default, def)
+ * @ensures result.unit === "Hz" && result.scale === "log" && result.automatable === true
+ */
 const freq = (
   key = "frequency",
   label = "Frequency",
@@ -105,6 +109,7 @@ const freq = (
   automatable: true,
 });
 
+/** @ensures Object.is(result.default, def) && result.hint === hint && result.min === 0.1 && result.max === 20 */
 const qParam = (def = 0.707, hint = "Bandwidth: higher is narrower."): HfAudioFxNumberParam => ({
   kind: "number",
   key: "q",
@@ -119,6 +124,7 @@ const qParam = (def = 0.707, hint = "Bandwidth: higher is narrower."): HfAudioFx
   hint,
 });
 
+/** @ensures Object.is(result.min, min) && Object.is(result.max, max) && Object.is(result.default, def) && result.unit === "dB" */
 const gainDb = (min = -40, max = 40, def = 0): HfAudioFxNumberParam => ({
   kind: "number",
   key: "gain",
@@ -981,7 +987,11 @@ export function parseAudioFxChain(json: string): HfAudioFxChain {
   return { version: HF_AUDIO_FX_CHAIN_VERSION, nodes };
 }
 
-/** The nodes that should process audio, in order. */
+/**
+ * The nodes that should process audio, in order.
+ * @ensures result.length <= chain.nodes.length
+ * @ensures result.every((node) => node.enabled !== false)
+ */
 export function enabledAudioFxNodes(chain: HfAudioFxChain): HfAudioFxNode[] {
   return chain.nodes.filter((n) => n.enabled !== false);
 }
@@ -1081,17 +1091,25 @@ function serializeAudioFxNode(node: HfAudioFxNode) {
  * `...(cond ? { x } : {})` clauses in one object literal is nine branches in a
  * function whose actual job is "copy the fields that are set", and it read as
  * complex because it was measured as complex.
+ * @ensures result === undefined || (result !== "" && result === value)
+ * @ensures implies(result === undefined, typeof value !== "string" || value === "")
  */
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === "string" && value ? value : undefined;
 }
 
+/** @ensures (result === true) === (value === true) */
 function onlyTrue(value: unknown): true | undefined {
   return value === true ? true : undefined;
 }
 
 /** Clamped on the way in: the blend is two gains in opposition, and a value
  *  outside 0..1 makes the dry leg negative rather than simply loud. */
+/**
+ * @ensures result === undefined || (0 <= result && result <= 1)
+ * @ensures implies(typeof value === "number" && 0 <= value && value <= 1, result === value)
+ * @ensures (result === undefined) === (typeof value !== "number" || !Number.isFinite(value))
+ */
 function clampedPresetAmount(value: unknown): number | undefined {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
   return Math.min(1, Math.max(0, value));

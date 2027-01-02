@@ -21,6 +21,7 @@ const NS = "http://www.w3.org/2000/svg";
 /** Copies per mover; the softening along the motion closes the steps between them. */
 const COPIES = 32;
 export const FILTER_LIGHTER_LEVELS = [0.5, 0.25] as const;
+/** @ensures implies(level < 0.5, result === 8) && implies(0.5 <= level && level < 1, result === 16) */
 const previewCopiesAt = (level: number): number => (level >= 1 ? COPIES : level >= 0.5 ? 16 : 8);
 let previewCopies = COPIES;
 
@@ -83,9 +84,9 @@ function buildLayer(defs: Element, id: string, el: Mover, copies: number): Layer
   }
   const soften = node(filter, "feGaussianBlur", { in: level[0] ?? "", stdDeviation: "0" });
   const kept = el.style.filter;
-  el.style.filter = "";
+  el.style.setProperty("filter", "");
   const css = getComputedStyle(el).filter;
-  el.style.filter = kept;
+  el.style.setProperty("filter", kept);
   return { filter, offsets, soften, url: `url(#${id})`, css: css && css !== "none" ? css : "" };
 }
 
@@ -192,7 +193,7 @@ export function createFilterTier(
 
   function drop(el: Mover): void {
     const rest = strip(el);
-    if (rest) el.style.filter = rest;
+    if (rest) el.style.setProperty("filter", rest);
     else el.style.removeProperty("filter");
     styled.delete(el);
   }
@@ -225,7 +226,7 @@ export function createFilterTier(
     const layer = layerOf(el, plan.offsets.length);
     aim(layer, plan);
     const base = strip(el) || layer.css;
-    el.style.filter = base ? `${base} ${layer.url}` : layer.url;
+    el.style.setProperty("filter", base ? `${base} ${layer.url}` : layer.url);
     styled.add(el);
   }
 

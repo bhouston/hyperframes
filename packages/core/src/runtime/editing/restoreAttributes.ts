@@ -58,6 +58,10 @@ const SAFE_TO_SET = new Set([
   "data-hf-group",
 ]);
 const REAPPLIED = new Set<string>(STUDIO_REAPPLIED_MARKS.map(({ name }) => name));
+/**
+ * @ensures implies(!name.startsWith("data-hf-studio-"), !result)
+ * @ensures implies(name === "data-hf-studio-rotation", result) && implies(name === "data-hf-studio-motion", !result)
+ */
 const isStudioEditMark = (name: string) =>
   name.startsWith("data-hf-studio-") && !isStudioMotionMark(name);
 const safeToSet = (name: string) => SAFE_TO_SET.has(name) || isStudioEditMark(name);
@@ -94,6 +98,10 @@ function element(value: unknown): RestoreScope["elements"][number] | null {
   return parsed.every(Boolean) ? { key, attributes: parsed as RestoreAttribute[] } : null;
 }
 
+/**
+ * @ensures implies(file === null || file === "index.html", result)
+ * @ensures implies(file === "" || file === undefined || typeof file === "number", !result)
+ */
 const isScopeFile = (file: unknown): file is string | null =>
   file === null || (typeof file === "string" && file.length > 0 && file.length <= MAX_KEY_LENGTH);
 

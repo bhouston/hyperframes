@@ -51,6 +51,7 @@ interface Box {
   height: number;
 }
 
+/** @ensures result === (typeof value === "object" && value !== null) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -71,6 +72,10 @@ function boxOf(node: FigmaNodeDocument): Box | null {
 export { slugify } from "../tokenSlug";
 import { cssVariableName as cssVarName, slugify } from "../tokenSlug";
 
+/**
+ * @ensures implies(text === "a", result === "a") && implies(text === "<", result === "&lt;")
+ * @ensures implies(text === "", result === "")
+ */
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -79,6 +84,10 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
+/**
+ * @ensures implies(n >= 0, result >= 0) && implies(n <= 0, result <= 0)
+ * @ensures implies(n === 0 || n === 1 || n === 0.25, result === n)
+ */
 function round(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -90,6 +99,7 @@ function visibleFills(node: FigmaNodeDocument): Record<string, unknown>[] {
   );
 }
 
+/** @ensures implies(fill.opacity === undefined, result === 1) */
 function paintOpacity(fill: Record<string, unknown>): number {
   return typeof fill.opacity === "number" ? fill.opacity : 1;
 }

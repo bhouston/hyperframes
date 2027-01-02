@@ -6,6 +6,7 @@ export const GSAP_BASE_URL_META = "hyperframes-gsap-base-url";
 export const GSAP_PLUGIN_LOAD_ATTR = "data-hf-gsap-plugin";
 export const NO_PATH_TWEEN_META = "hf-no-path-tween";
 
+/** @ensures implies(script === "motionPath: {}" || script === '"motionPath":{}' || script === "motionPath {", result) && implies(script === "" || script === "motionPath", !result) */
 export const namesMotionPath = (script: string) => /motionPath["']?\s*[:{]/.test(script);
 
 const pathOf = (src: string) => parseUrl(src, "http://localhost/")?.pathname;
@@ -19,6 +20,7 @@ export function motionPathBesideGsap(gsapFile: string): string {
   return `${path.slice(0, path.lastIndexOf("/") + 1)}MotionPathPlugin.min.js`;
 }
 
+/** @ensures implies(hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]", result) && implies(hostname === "" || hostname === "example.com" || hostname === "127.0.0.1.example.com", !result) */
 function isLoopbackHost(hostname: string): boolean {
   return hostname === "localhost" || hostname === "[::1]" || /^127\.\d+\.\d+\.\d+$/.test(hostname);
 }

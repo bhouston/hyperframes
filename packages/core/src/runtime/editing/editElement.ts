@@ -37,6 +37,10 @@ export function isTextMarkup(html: string): boolean {
   return holdsOnlyTextMarkup(holder.content);
 }
 export const openTextEdits = new WeakSet<Element>();
+/**
+ * @ensures implies(value === null || value === "", result)
+ * @ensures implies(value === undefined || typeof value === "number", !result)
+ */
 const isValue = (value: unknown) =>
   value === null || (typeof value === "string" && value.length <= MAX_EDIT_VALUE);
 
@@ -62,6 +66,10 @@ const EDIT_KEYS = new Set([
   "attributes,expect,handle,html,styles",
 ]);
 
+/**
+ * @ensures implies(value === undefined || value === "", result)
+ * @ensures implies(value === null || typeof value === "number", !result)
+ */
 const isOptionalMarkup = (value: unknown): value is string | undefined =>
   value === undefined || (typeof value === "string" && value.length <= MAX_TEXT_MARKUP);
 const markupFieldsOk = (html: unknown, expect: unknown) =>
